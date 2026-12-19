@@ -2,6 +2,70 @@
 
 Convert local images, image sequences and videos to editable Grease Pencil drawings in Blender 4.5 LTS through 5.3.
 
+## The process at a glance
+
+![Dropping a video into Blender, choosing Lines and Fills, and watching the drawings appear](images/convert.gif)
+
+1. Drop a video into the 3D Viewport.
+2. Choose Lines Only, Fills Only or Lines & Fills.
+3. Check the settings and click **Convert to Grease Pencil**.
+4. The drawings appear as they are traced. The GIF speeds this up: the 72 frames took about three minutes.
+
+*Princess Mononoke fan art animation by **@tuatsss** — see [Credits](#credits).*
+
+### Color animation
+
+![A color clip next to its Grease Pencil conversion](images/before-after-color.gif)
+
+*Princess Mononoke fan art animation by **@tuatsss** — see [Credits](#credits).*
+
+#### Color artifacts
+
+Converting a color video is not perfect. The add-on has to guess which pixels are ink and which are paint, so you may see artifacts:
+
+- Very dark colors can merge into black. In the example above, part of the dark hair loses its shading.
+- Edges around dark areas can look rough, and small color patches or gaps can appear.
+- Similar shades can become one color, and the result can vary slightly from frame to frame.
+
+To reduce them:
+
+- Use a clean, high-quality video with flat colors and clear outlines.
+- If you can export lines and colors as two videos, use [Separate passes](#separate-passes). This usually gives a cleaner result.
+- Try **Preview One Frame** and compare the Detail levels before converting the whole video.
+- Fix what remains by editing the strokes, fills and materials.
+
+### Pencil test
+
+![A playing video is dragged into Blender, becomes a Grease Pencil drawing and is sculpted](images/video-to-drawing.gif)
+
+A normal video file plays, is dragged into the camera view and becomes an editable drawing. The Grab brush then reshapes the ears and the snout. The player and the dragged thumbnail are illustrated. The menus, conversion and result are recorded in Blender.
+
+![A pencil test next to its Grease Pencil conversion](images/before-after-lines.gif)
+
+*Pencil test from the film **Wolfwalkers** (Cartoon Saloon, 2020) — see [Credits](#credits).*
+
+Both clips use **Lines & Fills**. Lines Only rejects this pencil test with "Too much ink coverage" because the gray hill covers a large area. Use Lines & Fills when a pencil test has gray or painted areas.
+
+### Edit the result
+
+![Moving the points of an ear in Edit Mode](images/edit-points.gif)
+
+Enter Edit Mode to move points. Unlock the Fills layer first if you want lines and fills to move together.
+
+Use Sculpt Mode to push and pull the lines of the current drawing, as shown in [Pencil test](#pencil-test).
+
+![Changing the fill materials recolors all frames](images/recolor.gif)
+
+Change the fill color of the **Ref_** materials to recolor every frame.
+
+![Orbiting around the animated drawing](images/orbit.gif)
+
+The result is a normal object in your 3D scene.
+
+### Match the drawing to your camera
+
+The drawing is created at the world origin, facing front, and its longest side measures 10 units. The add-on does not move your camera. To fill the camera view as in the GIF above, use a camera facing front with a 50 mm lens and a 36 mm sensor, place it at Y = -13.889 m with rotation X = 90°, and set the render resolution to the size of the video. With **Use as Camera Background** enabled, the source video is fitted behind the drawing.
+
 ## Where to convert
 
 Convert images, image sequences and videos into editable Grease Pencil strokes and fills in the current scene. Videos and sequences create animated drawings.
@@ -9,6 +73,8 @@ Convert images, image sequences and videos into editable Grease Pencil strokes a
 - **3D Viewport** - Choose Pepe-School-Land Convert to Grease Pencil. For one video, choose Lines Only (ink), Fills Only (Precision Fills), or Lines & Fills (Flat Colors Plus). Two videos open Separate Passes directly.
 - **File > Import** — Choose Pepe-School-Land Video to Grease Pencil, then Image, Video or Image Sequence.
 - **Video Editor** — Right-click a strip to convert it, or press N and open PSL Grease Pencil for settings.
+
+![Import menu with Image, Video and Image Sequence](images/import-menu.png)
 
 ## Compatibility
 
@@ -68,6 +134,8 @@ The Video Editor shows Auto Adjustments on the resulting drawing. In Object Prop
 
 ## Detail and presets
 
+![The same frame converted with Draft, Balanced and High Detail](images/detail-levels.png)
+
 High Detail is the default for new scenes and Reset All Settings. Balanced retains the 1600 px limit. Draft uses a 960 px cap, 8 px minimum and simplified details. High Detail uses a 2560 px cap, 2 px minimum and lighter smoothing. Max Side limits analysis resolution and does not upscale small sources. High Detail can recover noise as well as fine strokes. Test one frame first.
 
 The three Detail buttons reset tracing parameters and preserve method, line thickness, source and timing. Manual edits to tracing settings show Custom. Restore reapplies the last built-in level. Reset All Settings also resets timing and preview preferences.
@@ -75,6 +143,8 @@ The three Detail buttons reset tracing parameters and preserve method, line thic
 Advanced Settings groups Detection, Stroke, Color & Fills, Follow Frame and My Presets. Save as Preset stores a named style in psl_grease_pencil_presets.json in the Blender configuration folder. Click its name to load it or X to delete after confirmation. A style includes method and thickness but excludes files, audio, timing and preview options. All methods are available for image, video and sequence import.
 
 ## Video Editor
+
+![The Video Editor with the PSL Grease Pencil sidebar open](images/video-editor.png)
 
 1. Select the picture strip of a video, a still image or an image sequence.
 2. Open the sidebar with N and choose PSL Grease Pencil. Use Ink for line art or Outlines for shaded footage. Fine Line is enabled by default in Ink mode. Existing saved settings take precedence. Reset Settings restores all conversion defaults.
@@ -143,3 +213,10 @@ Use lines on white with white occluders, and flat colors without outlines on whi
 The selected range shares a palette of up to 40 colors by default, learned before tracing.
 A single drawing receives Lines above Fills. The line thickness default here is 1.02. Clean White Edges gently reduces white contamination on narrow strokes. Turn it off when working with intentional highlights.
 Audio and camera reference use the line video, or the color video for Fills Only.
+
+## Credits
+
+- **Wolfwalkers** (2020): pencil test from the film by Cartoon Saloon, directed by Tomm Moore and Ross Stewart.
+- **Princess Mononoke fan art**: animation by **@tuatsss**, based on the film by Studio Ghibli.
+
+The footage belongs to its respective owners. It is shown only to demonstrate the conversion, is not included in the add-on and is not covered by its GPL license.

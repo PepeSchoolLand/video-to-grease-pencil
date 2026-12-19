@@ -8,7 +8,7 @@ Desde la raíz del paquete, en PowerShell, usa Python 3.11 o posterior para el l
 python tests/run.py "C:\Blender\4.5\blender.exe" "C:\Blender\5.3\blender.exe"
 ```
 
-El lanzador acepta uno o varios ejecutables. Genera un perfil temporal por proceso y usa inicio de fábrica, sin interfaz y sin instalación persistente. El script interior importa `src/psl_autodraw`, registra la extensión y llama a operadores Blender. Ejecutar mediante run.py. No cargar check.py sobre una escena de trabajo. La extensión requiere poder iniciar procesos y escribir en temporales. Las pruebas no necesitan descargar nada.
+El lanzador acepta uno o varios ejecutables. Genera un perfil temporal por proceso y usa inicio de fábrica, sin interfaz y sin instalación persistente. El script interior importa `src/video_to_grease_pencil`, registra la extensión y llama a operadores Blender. Ejecutar mediante run.py. No cargar check.py sobre una escena de trabajo. La extensión requiere poder iniciar procesos y escribir en temporales. Las pruebas no necesitan descargar nada.
 
 El lanzador devuelve un error si falla alguna ejecución. Las líneas CHECK, CASE y PASS permiten comparar con docs/es/08 y tests/baseline.json. Cada CASE incluye capas y número de claves, cantidad de materiales y una firma de atributos concretos en el orden obtenido. La comparación automática interna exige igualdad entre serie y paralelo en el clip combinado. Comparar además las salidas con la base al modificar código. Las firmas pueden variar con el decodificador y el sistema. Investigar antes de aceptar una nueva base.
 

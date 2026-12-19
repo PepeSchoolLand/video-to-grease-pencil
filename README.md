@@ -2,9 +2,14 @@
 
 A free Blender add-on that converts 2D animation into **editable Grease Pencil drawings**. Give it a video, an image sequence or a single image and get real strokes and fills you can edit, sculpt and recolor in your 3D scene.
 
-![Source video, the converted Grease Pencil drawing and the same drawing recolored by material](docs/images/demo.gif)
+![Dropping a video into Blender, choosing Lines and Fills, and watching the drawings appear](docs/images/convert.gif)
 
-*Synthetic demo clip, converted with version 0.5.12 and rendered in Blender 5.2.*
+*Princess Mononoke fan art animation by **@tuatsss** — see [Credits](#credits).*
+
+| Color animation | Pencil test |
+|---|---|
+| ![A color clip next to its Grease Pencil conversion](docs/images/before-after-color.gif) | ![A pencil test next to its Grease Pencil conversion](docs/images/before-after-lines.gif) |
+| Princess Mononoke fan art by **@tuatsss** | From the film **Wolfwalkers** (Cartoon Saloon, 2020) |
 
 ## Download and install
 
@@ -29,6 +34,28 @@ Got separate line and color videos? Drag **both at once**. This gives the cleane
 
 You can also use **File > Import > Pepe-School-Land Video to Grease Pencil**, or right-click a strip in the Video Editor.
 
+> **Color conversion is not perfect.** You may see artifacts such as dark shades merging into black, rough edges or small color patches. Expect some cleanup. See [Color artifacts](docs/manual.md#color-artifacts).
+
+## Edit the result
+
+**Move points.** Lines and fills are real Grease Pencil geometry.
+
+![Moving the points of an ear in Edit Mode](docs/images/edit-points.gif)
+
+**Sculpt.** From a playing video to lines you can push and pull with the Grease Pencil brushes.
+
+![A playing video is dragged into Blender, becomes a Grease Pencil drawing and is sculpted](docs/images/video-to-drawing.gif)
+
+*Pencil test from the film **Wolfwalkers** (Cartoon Saloon, 2020) — see [Credits](#credits).*
+
+**Recolor.** Change the materials and the whole animation follows.
+
+![Changing the fill materials recolors all frames](docs/images/recolor.gif)
+
+**Use it in 3D.** The drawing is a normal object in your scene.
+
+![Orbiting around the animated drawing](docs/images/orbit.gif)
+
 ## Features
 
 - Strokes with variable width and color, on separate Lines and Fills layers
@@ -44,7 +71,7 @@ Use clean digital animation on white or light paper, with dark lines and flat co
 
 The add-on traces each frame. It does not create in-betweens.
 
-See the [full manual](src/psl_autodraw/README.md) for every setting.
+See the [manual](docs/manual.md) for every setting.
 
 ## Report a problem
 
@@ -58,6 +85,13 @@ python tools/build.py
 ```
 
 Both need Python 3.11 or later. Tests run in a temporary Blender profile. Design notes are in [docs/es](docs/es) (Spanish).
+
+## Credits
+
+- **Wolfwalkers** (2020): pencil test from the film by Cartoon Saloon, directed by Tomm Moore and Ross Stewart.
+- **Princess Mononoke fan art**: animation by **@tuatsss**, based on the film by Studio Ghibli.
+
+The footage belongs to its respective owners. It is shown only to demonstrate the conversion, is not included in the add-on and is not covered by its GPL license.
 
 ## License
 

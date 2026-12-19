@@ -6,7 +6,7 @@ root=Path(__file__).resolve().parents[1]
 src=root/'src'
 sys.path.insert(0,str(src))
 sys.dont_write_bytecode=True
-import psl_autodraw as ad
+import video_to_grease_pencil as ad
 ad.register()
 s=b.context.scene
 s.render.fps=24
