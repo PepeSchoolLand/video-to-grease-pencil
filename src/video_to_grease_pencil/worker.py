@@ -533,6 +533,7 @@ def convert(folder, settings):
         ob['Fills Path'] = pass_file
         ob['Pass Mode'] = 'Precision Fills' if fill_only else 'Separate Passes'
     ob['Source Range'] = [first, last]
+    ob['Source Size'] = [w, h]
     if vse:
         ob['Source Strip'] = vse['name']
         ob['Timeline Range'] = [vse['first'], vse['end'] - 1]

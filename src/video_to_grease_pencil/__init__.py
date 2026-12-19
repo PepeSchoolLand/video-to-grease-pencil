@@ -21,7 +21,7 @@ from .tracing import trace_frame
 
 SCHOOL_NAME = "Pepe-School-Land"
 ADDON_NAME = SCHOOL_NAME + " Video to Grease Pencil"
-VERSION = "0.5.13"
+VERSION = "0.5.14"
 SIDEBAR = "PSL Grease Pencil"
 CONVERT_LABEL = SCHOOL_NAME + " · Convert to Grease Pencil"
 DROP_LABEL = SCHOOL_NAME + " Convert to Grease Pencil"
@@ -42,7 +42,7 @@ def is_drawing(ob):
 
 # --- Single-image conversion ---
 
-def generate(ctx, cfg):
+def generate(ctx, cfg, fit=False):
     """Trace a still and roll back newly created Blender data if drawing fails."""
     path = bpy.path.abspath(cfg.filepath)
     rgb, alpha = read_pixels(path, cfg.resolution)
@@ -102,6 +102,7 @@ def generate(ctx, cfg):
         ob['Method'] = cfg.video_mode
         if note:
             attach_report(ob, [[cfg.start, cfg.start, note]])
+        ob['Source Size'] = [w, h]
         ob['Fine Line'] = bool(cfg.fine and cfg.video_mode != 'EDGE' and note != 'Outlines')
         ob['Clean Junctions'] = bool(ob['Fine Line'] and cfg.clean)
         ob['Recovered Details'] = sum(bool(t.get('detail')) for t in lines)
@@ -115,6 +116,8 @@ def generate(ctx, cfg):
         ob['Focus Frame'] = end
         if not cfg.animate or not lines:
             ob['Drawing Start'] = ob['Drawing End'] = cfg.start
+        if fit:
+            fit_to_camera(dst, ob, cfg.start)
         select_drawing(ob, ctx.window)
         remember(dst, ob)
         if cfg.animate:
@@ -645,7 +648,9 @@ def focus_drawing(context, ob):
         from mathutils import Quaternion
         sp = context.area.spaces.active
         view = sp.region_3d
-        if view and not getattr(view, 'lock_rotation', False):
+        if view and ob.get('Fitted Camera') and context.scene.camera:
+            view.view_perspective = 'CAMERA'
+        elif view and not getattr(view, 'lock_rotation', False):
             view.view_perspective = 'ORTHO'
             view.view_rotation = Quaternion((1., 1., 0., 0.)).normalized()
             view.view_location = ob.matrix_world.translation
@@ -823,6 +828,116 @@ def camera_placement(sc, cam, ob, w, h):
     return max(width, height), offset, aligned
 
 
+def in_camera_view(context):
+    """Tell whether the viewport under the pointer looks through the scene camera."""
+    space = context.space_data
+    if not space or space.type != 'VIEW_3D' or not can_fit(context.scene):
+        return False
+    view = context.region_data or space.region_3d
+    camera = space.camera if space.use_local_camera else context.scene.camera
+    return bool(view and view.view_perspective == 'CAMERA' and camera == context.scene.camera)
+
+
+def can_fit(sc):
+    cam = sc.camera
+    return bool(cam and cam.type == 'CAMERA' and cam.data.type in {'PERSP', 'ORTHO'})
+
+
+def drawing_size(ob, sc):
+    size = ob.get('Source Size')
+    if size:
+        return tuple(size)
+    # Drawings made before 0.5.14 only remember where their source was.
+    for key in ('Video Path', 'Lines Path', 'Fills Path'):
+        path = ob.get(key)
+        if path and os.path.isfile(path):
+            try:
+                return still_size(path) if is_still(path) else movie_info(path)[:2]
+            except (RuntimeError, ValueError):
+                pass
+    r = sc.render
+    return r.resolution_x * r.pixel_aspect_x, r.resolution_y * r.pixel_aspect_y
+
+
+def place_in_frame(sc, cam, ob, keep_depth):
+    from mathutils import Matrix, Vector
+    w, h = drawing_size(ob, sc)
+    # Blender ignores the scale of a camera object.
+    place, turn, _ = cam.matrix_world.decompose()
+    base = Matrix.Translation(place) @ turn.to_matrix().to_4x4()
+    corners = cam.data.view_frame(scene=sc)
+    left, right = min(p.x for p in corners), max(p.x for p in corners)
+    bottom, top = min(p.y for p in corners), max(p.y for p in corners)
+    near, far = cam.data.clip_start, cam.data.clip_end
+    depth = -(base.inverted() @ ob.matrix_world.translation).z if keep_depth else 0.
+    if depth <= near:
+        depth = place.length
+    if depth <= near:
+        depth = 10.
+    depth = min(max(depth, near * 1.01), far * .99)
+    factor = depth / -corners[0].z if cam.data.type == 'PERSP' else 1.
+    # Trace coordinates span ten local units along the longest side.
+    unit = 10. / max(w, h)
+    scale = min((right - left) * factor / (w * unit), (top - bottom) * factor / (h * unit))
+    center = Vector(((left + right) * .5 * factor, (bottom + top) * .5 * factor, -depth))
+    ob.matrix_world = (base @ Matrix.Translation(center) @ Matrix.Rotation(-math.pi / 2, 4, 'X')
+                       @ Matrix.Scale(scale, 4))
+    ob['Fitted Camera'] = cam.name
+
+
+def fit_to_camera(sc, ob, frame, keep_depth=False):
+    """Fill the camera frame without stretching or cropping. Return False without a usable camera."""
+    if not can_fit(sc):
+        return False
+    # An animated camera is read where the drawing starts.
+    current = sc.frame_current
+    if current != frame:
+        sc.frame_set(frame)
+    try:
+        place_in_frame(sc, sc.camera, ob, keep_depth)
+    finally:
+        if current != frame:
+            sc.frame_set(current)
+    return True
+
+
+def draw_fit(layout, op, context):
+    row = layout.row()
+    row.enabled = can_fit(context.scene)
+    row.prop(op, 'fit_camera')
+
+
+class PSL_OT_fit_camera(bpy.types.Operator):
+    bl_idname = "psl.fit_camera"
+    bl_label = "Fit to Camera"
+    bl_description = "Place this converted drawing so that it fills the view of the scene camera"
+    bl_options = {'REGISTER', 'UNDO'}
+
+    @classmethod
+    def poll(cls, context):
+        ob = context.active_object
+        return bool(not _job and context.mode == 'OBJECT' and ob and ob.type == 'GREASEPENCIL'
+                    and is_drawing(ob) and can_fit(context.scene))
+
+    def execute(self, context):
+        ob = context.active_object
+        sc = context.scene
+        fit_to_camera(sc, ob, sc.frame_current, True)
+        # Keep this drawing's source video lined up behind it.
+        slot = reference_slot(sc.camera)
+        path = ob.get('Video Path')
+        if slot and path and os.path.normcase(bpy.path.abspath(slot.image.filepath)) == os.path.normcase(bpy.path.abspath(path)):
+            context.view_layer.update()
+            slot.scale, slot.offset, _ = camera_placement(sc, sc.camera, ob, *drawing_size(ob, sc))
+        return {'FINISHED'}
+
+
+def fit_menu(self, context):
+    if PSL_OT_fit_camera.poll(context):
+        self.layout.separator()
+        self.layout.operator('psl.fit_camera', **school_icon())
+
+
 def add_reference(sc, cam, ob, opacity):
     if not cam or cam.type != 'CAMERA' or cam.data.type not in {'PERSP', 'ORTHO'}:
         raise ValueError("Select a perspective or orthographic camera first")
@@ -936,6 +1051,9 @@ def pump(job):
         if not job['received']:
             book.w, book.h = h['w'], h['h']
             book.ob.name = book.data.name = h['label']
+            book.ob['Source Size'] = [h['w'], h['h']]
+            if v.get('fit_camera'):
+                fit_to_camera(sc, book.ob, v['start'])
         if not h['repeat']:
             book.write(h['number'], lines, fills)
             if not bpy.app.background:
@@ -1062,6 +1180,8 @@ def import_video(folder, job, window):
     if job['values'].get('reuse_materials'):
         reuse_loaded(ob.data)
     scene.collection.objects.link(ob)
+    if job['values'].get('fit_camera'):
+        fit_to_camera(scene, ob, job['values']['start'])
     remember(scene, ob)
     if not job['values'].get('vse') and not job['values']['sample_only']:
         scene.frame_end = max(scene.frame_end, ob['Drawing End'])
@@ -1287,6 +1407,7 @@ def begin_job(self, context, cfg, single, values=None):
         _job = launch_job(cfg, single, context.window, values)
         _job['destination'] = context.scene.session_uid
         v = _job['values']
+        v.setdefault('fit_camera', bool(getattr(self, 'fit_camera', False)))
         sequence = v['source'] == 'SEQUENCE'
         name = (v.get('vse') or {}).get('name') or (v.get('seq_label') if sequence else Path(v['video_path']).name)
         _job.update(started=time.monotonic(), name=name or 'Image sequence', done=0, total=0,
@@ -1360,6 +1481,9 @@ def prepare_import(op, context):
     return True
 
 
+_FIT_TIP = "Place the drawing so that it fills the view of the scene camera. It is not stretched or cropped"
+
+
 class MediaImport:
     bl_description = "Create an editable Grease Pencil object in the current scene"
     bl_options = {'UNDO', 'INTERNAL'}
@@ -1368,6 +1492,7 @@ class MediaImport:
     files: bpy.props.CollectionProperty(type=bpy.types.OperatorFileListElement, options={'HIDDEN', 'SKIP_SAVE'})
     filter_glob: StringProperty(default="", options={'HIDDEN', 'SKIP_SAVE'})
     single: BoolProperty(name="Preview One Frame", default=False, options={'SKIP_SAVE'})
+    fit_camera: BoolProperty(name="Fit Drawing to Camera", default=False, description=_FIT_TIP, options={'SKIP_SAVE'})
 
     def invoke(self, context, event):
         if not prepare_import(self, context):
@@ -1401,7 +1526,7 @@ class MediaImport:
                 cfg.source = self.kind
                 if self.kind == 'IMAGE':
                     cfg.filepath = path
-                    ob = generate(context, cfg)
+                    ob = generate(context, cfg, self.fit_camera)
                     self.report({'INFO'}, "%d strokes · %d fills" % (ob['Strokes'], ob['Fills']) + auto_summary(ob))
                     return {'FINISHED'}
                 first, last = cfg.video_in, cfg.video_out
@@ -1502,7 +1627,7 @@ def still_preview(a, b):
                 unsure=abs(scores[0] - scores[1]) < max(.02, max(scores) * .17))
 
 
-def still_passes(context, a, b, values, output):
+def still_passes(context, a, b, values, output, fit=False):
     """Use the same ink tracer, precision palette and layer writer as movies."""
     from types import SimpleNamespace
     from . import precision
@@ -1534,7 +1659,10 @@ def still_passes(context, a, b, values, output):
             ob['Lines Path'] = a
         if output != 'LINES':
             ob['Fills Path'] = b
+        ob['Source Size'] = [w, h]
         context.scene.collection.objects.link(ob)
+        if fit:
+            fit_to_camera(context.scene, ob, cfg.start)
         select_drawing(ob, context.window)
         context.scene.frame_set(cfg.start)
         remember(context.scene, ob)
@@ -1589,6 +1717,7 @@ def preview_pair(a, b, spec):
 class PSL_OT_pass_settings(bpy.types.Operator):
     bl_idname = "psl.pass_settings"
     bl_label = "Convert Separate Passes to Grease Pencil"
+    bl_description = "Review the settings and convert"
     bl_options = {'UNDO', 'INTERNAL'}
     standalone: BoolProperty(options={'HIDDEN', 'SKIP_SAVE'})
     first: StringProperty(options={'HIDDEN', 'SKIP_SAVE'})
@@ -1603,6 +1732,7 @@ class PSL_OT_pass_settings(bpy.types.Operator):
         description="Reduce white fringes on short, narrowing ink segments with a consistent nearby color")
     pigments: IntProperty(name="Max Colors", default=40, min=1, max=64)
     single: BoolProperty(name="Preview One Frame", options={'SKIP_SAVE'})
+    fit_camera: BoolProperty(name="Fit Drawing to Camera", description=_FIT_TIP, options={'SKIP_SAVE'})
     output: EnumProperty(name="Output", items=[('BOTH', "Both", "Lines above Fills"),
                          ('LINES', "Lines Only", "Trace only the ink"),
                          ('FILLS', "Fills Only", "Use Precision Fills only")], options={'SKIP_SAVE'})
@@ -1669,6 +1799,7 @@ class PSL_OT_pass_settings(bpy.types.Operator):
         if self.output != 'LINES':
             box.prop(self, 'pigments')
         box.prop(cfg, 'start', text='Start Frame')
+        draw_fit(box, self, context)
         if is_still(self.first):
             return
         range_control(box, cfg, 'video')
@@ -1699,9 +1830,9 @@ class PSL_OT_pass_settings(bpy.types.Operator):
                           pass_file=b if self.output != 'LINES' else '', fill_only=fill_only,
                           video_mode='INK', color_mode='LINES', weight=self.thickness, clean_edges=self.clean_edges,
                           flat_limit=self.pigments, layer_mode='SIMPLE', material_mode='PALETTE',
-                          sample_only=self.single)
+                          sample_only=self.single, fit_camera=self.fit_camera)
             if is_still(a):
-                still_passes(context, a, b, values, self.output)
+                still_passes(context, a, b, values, self.output, self.fit_camera)
                 return {'FINISHED'}
             first = cfg.video_in
             last = first if self.single else min(cfg.video_out or n, n)
@@ -1719,10 +1850,12 @@ class PSL_OT_pass_settings(bpy.types.Operator):
 class PSL_OT_second_pass(bpy.types.Operator):
     bl_idname = 'psl.second_pass'
     bl_label = "Add Second Pass"
+    bl_description = "Choose the matching file with the other pass"
     bl_options = {'INTERNAL'}
     first: StringProperty(options={'HIDDEN', 'SKIP_SAVE'})
     filepath: StringProperty(subtype='FILE_PATH', options={'HIDDEN', 'SKIP_SAVE'})
     filter_glob: StringProperty(default=_VIDEO_GLOB, options={'HIDDEN'})
+    fit_camera: BoolProperty(options={'HIDDEN', 'SKIP_SAVE'})
 
     def invoke(self, context, event):
         self.filter_glob = _IMAGE_GLOB if is_still(self.first) else _VIDEO_GLOB
@@ -1731,26 +1864,28 @@ class PSL_OT_second_pass(bpy.types.Operator):
         return {'RUNNING_MODAL'}
 
     def execute(self, context):
-        return bpy.ops.psl.pass_settings('INVOKE_DEFAULT', first=self.first, second=bpy.path.abspath(self.filepath))
+        return bpy.ops.psl.pass_settings('INVOKE_DEFAULT', first=self.first, second=bpy.path.abspath(self.filepath),
+                                         fit_camera=self.fit_camera)
 
 
 def open_passes(op):
     if len(op.files) == 2:
         other = os.path.join(os.path.dirname(op.filepath), op.files[1].name)
-        return bpy.ops.psl.pass_settings('INVOKE_DEFAULT', first=op.filepath, second=other)
-    return bpy.ops.psl.second_pass('INVOKE_DEFAULT', first=op.filepath)
+        return bpy.ops.psl.pass_settings('INVOKE_DEFAULT', first=op.filepath, second=other, fit_camera=op.fit_camera)
+    return bpy.ops.psl.second_pass('INVOKE_DEFAULT', first=op.filepath, fit_camera=op.fit_camera)
 
 
-def pass_action(layout, first, second):
+def pass_action(layout, first, second, fit):
     if second:
         op = layout.operator('psl.pass_settings', text="Convert Separate Passes", icon='RENDERLAYERS')
         op.second = second
     else:
         op = layout.operator('psl.second_pass', text="Convert Separate Passes", icon='RENDERLAYERS')
     op.first = first
+    op.fit_camera = fit
 
 
-def video_choices(layout, path):
+def video_choices(layout, path, fit):
     layout.operator_context = 'INVOKE_DEFAULT'
     layout.label(text="What does this video contain?", **school_icon())
     layout.separator()
@@ -1759,12 +1894,14 @@ def video_choices(layout, path):
         action.first = path
         action.standalone = True
         action.output = mode
+        action.fit_camera = fit
     action = layout.operator('psl.drop_media', text="Lines & Fills", icon='RENDERLAYERS')
     action.filepath = path
     action.combined = True
+    action.fit_camera = fit
 
 
-def draw_drop_choices(layout, kind, path, names):
+def draw_drop_choices(layout, kind, path, names, fit):
     """Keep the original file order until a conversion mode has been chosen."""
     layout.operator_context = 'INVOKE_DEFAULT'
     layout.label(text=SCHOOL_NAME, translate=False, **school_icon())
@@ -1772,11 +1909,12 @@ def draw_drop_choices(layout, kind, path, names):
     label = "Convert Entire Image" if kind == 'IMAGE' else "Convert Image Sequence"
     op = layout.operator('psl.drop_media', text=label, icon='GREASEPENCIL')
     op.filepath = path
+    op.fit_camera = fit
     if kind == 'SEQUENCE':
         op.selection = json.dumps(names)
     if len(names) <= 2:
         second = os.path.join(os.path.dirname(path), names[1]) if len(names) == 2 else ''
-        pass_action(layout, path, second)
+        pass_action(layout, path, second, fit)
 
 
 class PSL_OT_drop_choices(MediaImport, bpy.types.Operator):
@@ -1792,19 +1930,21 @@ class PSL_OT_drop_choices(MediaImport, bpy.types.Operator):
             self.report({'ERROR'}, str(exc))
             return {'CANCELLED'}
         names = [f.name for f in self.files if f.name]
+        # The menu runs later, so remember where the files were dropped.
+        fit = in_camera_view(context)
 
         if kind in {'PAIR', 'VIDEO'} and not prepare_import(self, context):
             return {'CANCELLED'}
         if kind == 'PAIR':
             other = os.path.join(os.path.dirname(path), names[1])
-            bpy.ops.psl.pass_settings('INVOKE_DEFAULT', first=path, second=other, output='BOTH')
+            bpy.ops.psl.pass_settings('INVOKE_DEFAULT', first=path, second=other, output='BOTH', fit_camera=fit)
             return {'FINISHED'}
 
         def choices(menu, ctx):
             if kind == 'VIDEO':
-                video_choices(menu.layout, path)
+                video_choices(menu.layout, path, fit)
             else:
-                draw_drop_choices(menu.layout, kind, path, names)
+                draw_drop_choices(menu.layout, kind, path, names, fit)
 
         context.window_manager.popup_menu(choices)
         return {'FINISHED'}
@@ -1859,6 +1999,7 @@ class PSL_OT_drop_media(MediaImport, bpy.types.Operator):
             self.layout.operator_context = 'INVOKE_DEFAULT'
             add = self.layout.operator('psl.second_pass', text="Add Second Pass", icon='ADD')
             add.first = self.filepath
+            add.fit_camera = self.fit_camera
         draw_import(self, context)
 
     def execute(self, context):
@@ -1893,6 +2034,7 @@ def draw_import(op, context):
     draw_basic(layout, cfg, image)
     box = layout.box()
     box.prop(cfg, 'start', text='Start Frame')
+    draw_fit(box, op, context)
     if image:
         box.prop(cfg, 'animate')
         if cfg.animate:
@@ -2418,7 +2560,7 @@ class PSL_AddonPreferences(bpy.types.AddonPreferences):
 classes = (PSL_AddonPreferences, PSL_Settings, PSL_OT_style, PSL_OT_import_media, PSL_OT_import_image, PSL_OT_import_video, PSL_OT_import_sequence,
            PSL_OT_pass_settings, PSL_OT_second_pass, PSL_OT_drop_choices, PSL_OT_drop_media, PSL_FH_viewport_media, PSL_MT_import_media, PSL_OT_convert_strip, PSL_OT_edit_strip,
            PSL_OT_back_strip, PSL_OT_reset_strip, PSL_PT_strip, PSL_OT_reset, PSL_OT_review,
-           PSL_OT_cancel_video, PSL_OT_open_result, PSL_OT_link_audio, PSL_OT_result_action)
+           PSL_OT_cancel_video, PSL_OT_open_result, PSL_OT_link_audio, PSL_OT_result_action, PSL_OT_fit_camera)
 
 
 _school_icons = None
@@ -2461,6 +2603,8 @@ def register():
     bpy.app.handlers.load_pre.append(before_open)
     bpy.types.TOPBAR_MT_file_import.append(import_menu)
     bpy.types.VIEW3D_HT_header.append(back_header)
+    bpy.types.VIEW3D_MT_object.append(fit_menu)
+    bpy.types.VIEW3D_MT_object_context_menu.append(fit_menu)
     bpy.types.STATUSBAR_HT_header.prepend(progress_header)
     bpy.types.SEQUENCER_HT_header.prepend(strip_progress_header)
     bpy.types.SEQUENCER_MT_context_menu.prepend(strip_menu)
@@ -2470,6 +2614,8 @@ def register():
 def unregister():
     bpy.types.TOPBAR_MT_file_import.remove(import_menu)
     bpy.types.VIEW3D_HT_header.remove(back_header)
+    bpy.types.VIEW3D_MT_object.remove(fit_menu)
+    bpy.types.VIEW3D_MT_object_context_menu.remove(fit_menu)
     bpy.types.STATUSBAR_HT_header.remove(progress_header)
     bpy.types.SEQUENCER_HT_header.remove(strip_progress_header)
     bpy.types.SEQUENCER_MT_context_menu.remove(strip_menu)

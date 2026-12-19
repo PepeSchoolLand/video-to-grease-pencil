@@ -1,4 +1,4 @@
-# Pepe-School-Land Video to Grease Pencil 0.5.13
+# Pepe-School-Land Video to Grease Pencil 0.5.14
 
 **[⬇ Download the latest version](https://github.com/PepeSchoolLand/video-to-grease-pencil/releases/latest)**
 
@@ -68,9 +68,20 @@ Change the fill color of the **Ref_** materials to recolor every frame.
 
 The result is a normal object in your 3D scene.
 
-### Match the drawing to your camera
+### Fit the drawing to your camera
 
-The drawing is created at the world origin, facing front, and its longest side measures 10 units. The add-on does not move your camera. To fill the camera view as in the GIF above, use a camera facing front with a 50 mm lens and a 36 mm sensor, place it at Y = -13.889 m with rotation X = 90°, and set the render resolution to the size of the video. With **Use as Camera Background** enabled, the source video is fitted behind the drawing.
+**Fit Drawing to Camera** places, turns and scales the drawing so that it fills the view of the scene camera. The drawing is never stretched or cropped. If its proportions differ from the render size, it is centered with space around it.
+
+| Where you drop the file | Default |
+|---|---|
+| Camera view | On. The drawing fills the camera |
+| Any other view | Off. The drawing is created at the world origin, facing front |
+
+You can change the checkbox before converting. It is also available in **File > Import**, where it starts off. Without a perspective or orthographic scene camera it is disabled.
+
+To fit a drawing you have already converted, select it in Object Mode, right-click it and choose **Fit to Camera**. The option is also in the **Object** menu. Use it after a Video Editor conversion too.
+
+If the camera is animated, the drawing is fitted at its start frame and does not follow the camera afterward. The button uses the current frame.
 
 ## Where to convert
 
@@ -100,7 +111,7 @@ For videos and image sequences, open Advanced Settings > Performance. Automatic 
 
 ## Install
 
-Open Edit → Preferences → Add-ons → Install from Disk, select Pepe-School-Land_Video_to_Grease_Pencil_0_5_13.zip and allow Blender to replace the previous version. Keep the ZIP intact.
+Open Edit → Preferences → Add-ons → Install from Disk, select Pepe-School-Land_Video_to_Grease_Pencil_0_5_14.zip and allow Blender to replace the previous version. Keep the ZIP intact.
 
 ## Draw Mode and crossings
 
@@ -184,7 +195,7 @@ The converter reads source media in strip order, including trims. Use top-level 
 
 Choose File → Import → Pepe-School-Land Video to Grease Pencil → Image, Video or Image Sequence. In Object Mode, select the source files and adjust the settings in the file browser sidebar. Click the gear icon if the options are hidden. Click Import Image, Import Video or Import Image Sequence to add the drawing to the current scene. For sequences, select multiple files or one numbered image. Preview One Frame creates a separate drawing. Progress and cancellation are available in the status bar.
 
-Use F3 → Show Drawing to frame the latest result. The drawing lies on the XZ plane at the world origin. Repeated conversions can overlap. Use the Outliner to hide earlier versions.
+Use F3 → Show Drawing to frame the latest result. Unless it is fitted to the camera, the drawing lies on the XZ plane at the world origin. Repeated conversions can overlap. Use the Outliner to hide earlier versions.
 
 The add-on keeps the scene camera, world, render resolution and frame rate. File conversions can extend the playback end to fit the animation. Videos are sampled at the current scene rate. For image sequences, set Frames per Image. Direct file selection uses numeric order. A single numbered file detects the matching sequence.
 

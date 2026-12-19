@@ -21,7 +21,7 @@ It also works with color animation:
 
 ## Download and install
 
-1. Open [**Releases**](https://github.com/PepeSchoolLand/video-to-grease-pencil/releases/latest) and download `Pepe-School-Land_Video_to_Grease_Pencil_0_5_13.zip`. Do not unzip it.
+1. Open [**Releases**](https://github.com/PepeSchoolLand/video-to-grease-pencil/releases/latest) and download `Pepe-School-Land_Video_to_Grease_Pencil_0_5_14.zip`. Do not unzip it.
 2. In Blender, open **Edit > Preferences > Add-ons > Install from Disk** and select the ZIP.
 
 Do not use the green **Code > Download ZIP** button to install. That is the source code, not the add-on.
@@ -72,6 +72,7 @@ You can also use **File > Import > Pepe-School-Land Video to Grease Pencil**, or
 - Shared materials, so one change recolors a fill across the whole animation
 - Live preview while converting, with progress and cancel
 - Repeated drawings held automatically
+- Fits the drawing to the camera when you drop the file in camera view
 - Optional audio, and the source video as a camera background
 - Runs locally: no AI, no account, no uploads
 

@@ -26,6 +26,7 @@ No hay un panel de importación permanente en la N del visor 3D. Si un GP activo
 | Pases separados | En el diálogo, por defecto Simple y Palette, hasta 40 colores planos. El operador puede procesar solo un pase. |
 | Video Editor | Conversión del original recortado al rango. La previsualización del VSE sigue mostrando la edición original. Mirar el resultado en el visor 3D. |
 | Referencia | Use as Camera Background activo por defecto, opacidad 0,45. Requiere cámara compatible. Se omite si falta. Sin plano flotante ni botón Compare. |
+| Ajuste a cámara | Fit Drawing to Camera es una propiedad del operador, no de la escena. Se activa al soltar en vista de cámara y queda desactivada en otras vistas, en File > Import y en el Video Editor. El botón Fit to Camera ajusta dibujos existentes. |
 | Audio | Include Audio es opcional, desactivado por defecto en el código 0.5.12. La referencia y el audio toman el vídeo de línea, o el de color en Fills Only. |
 
 ## Decisiones que protegen el flujo del animador
