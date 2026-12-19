@@ -144,6 +144,20 @@ The Video Editor shows Auto Adjustments on the resulting drawing. In Object Prop
 
 ![The same frame converted with Draft, Balanced and High Detail](images/detail-levels.png)
 
+### Conversion time
+
+**High Detail can be slow**, especially with long, high-resolution or very detailed videos. As a reference, 72 color frames at 1920 px wide took about three minutes on a powerful desktop PC. A slower computer can take much longer.
+
+To save time:
+
+- Use **Preview One Frame** to check the settings first.
+- Use **Draft** for quick tests and **Balanced** when you do not need the finest lines.
+- Convert a short range, or increase **Draw Every (frames)** to trace fewer drawings.
+
+You can cancel a conversion and keep the frames that are already done.
+
+### Presets
+
 High Detail is the default for new scenes and Reset All Settings. Balanced retains the 1600 px limit. Draft uses a 960 px cap, 8 px minimum and simplified details. High Detail uses a 2560 px cap, 2 px minimum and lighter smoothing. Max Side limits analysis resolution and does not upscale small sources. High Detail can recover noise as well as fine strokes. Test one frame first.
 
 The three Detail buttons reset tracing parameters and preserve method, line thickness, source and timing. Manual edits to tracing settings show Custom. Restore reapplies the last built-in level. Reset All Settings also resets timing and preview preferences.

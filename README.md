@@ -77,6 +77,8 @@ You can also use **File > Import > Pepe-School-Land Video to Grease Pencil**, or
 
 Use clean digital animation on white or light paper, with dark lines and flat colors. Photographic footage, gradients, heavy texture and difficult scans may need a lot of cleanup. Try **Preview One Frame** before converting a long video.
 
+**High Detail can be slow.** It is the default and gives the finest lines, but long, high-resolution or very detailed videos can take a long time. See [Conversion time](docs/manual.md#conversion-time) for faster options.
+
 The add-on traces each frame. It does not create in-betweens.
 
 See the [manual](docs/manual.md) for every setting.
