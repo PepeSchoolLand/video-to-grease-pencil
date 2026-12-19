@@ -19,7 +19,7 @@ The same steps with a color animation:
 1. Drop a video into the 3D Viewport.
 2. Choose Lines Only, Fills Only or Lines & Fills.
 3. Check the settings and click **Convert to Grease Pencil**.
-4. The drawings appear as they are traced. The videos speed this up: the 72 frames of the color animation took about three minutes.
+4. The drawings appear as they are traced. The videos speed this up: the 96 frames of the color animation took about five minutes.
 
 *Princess Mononoke fan art animation by **@tuatsss** — see [Credits](#credits).*
 
