@@ -21,7 +21,7 @@ from .tracing import trace_frame
 
 SCHOOL_NAME = "Pepe-School-Land"
 ADDON_NAME = SCHOOL_NAME + " Video to Grease Pencil"
-VERSION = "0.5.12"
+VERSION = "0.5.13"
 SIDEBAR = "PSL Grease Pencil"
 CONVERT_LABEL = SCHOOL_NAME + " · Convert to Grease Pencil"
 DROP_LABEL = SCHOOL_NAME + " Convert to Grease Pencil"

@@ -1,4 +1,4 @@
-# Pepe-School-Land Video to Grease Pencil 0.5.12
+# Pepe-School-Land Video to Grease Pencil 0.5.13
 
 Convert local images, image sequences and videos to editable Grease Pencil drawings in Blender 4.5 LTS through 5.3.
 
@@ -24,7 +24,7 @@ For videos and image sequences, open Advanced Settings > Performance. Automatic 
 
 ## Install
 
-Open Edit → Preferences → Add-ons → Install from Disk, select Pepe-School-Land_Video_to_Grease_Pencil_0_5_12.zip and allow Blender to replace the previous version. Keep the ZIP intact.
+Open Edit → Preferences → Add-ons → Install from Disk, select Pepe-School-Land_Video_to_Grease_Pencil_0_5_13.zip and allow Blender to replace the previous version. Keep the ZIP intact.
 
 ## Draw Mode and crossings
 
