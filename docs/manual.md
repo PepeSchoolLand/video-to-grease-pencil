@@ -1,6 +1,6 @@
 # Pepe-School-Land Video to Grease Pencil 0.5.13
 
-Convert local images, image sequences and videos to editable Grease Pencil drawings in Blender 4.5 LTS through 5.3.
+Convert local images, image sequences and videos to editable Grease Pencil drawings. Blender 5.3 is recommended. See [Compatibility](#compatibility) for earlier versions.
 
 ## The process at a glance
 
@@ -81,6 +81,10 @@ Convert images, image sequences and videos into editable Grease Pencil strokes a
 ![Import menu with Image, Video and Image Sequence](images/import-menu.png)
 
 ## Compatibility
+
+**Recommended: Blender 5.3.** This is the version used to test the add-on and record the videos.
+
+It should also work in **Blender 4.5 LTS, 5.0, 5.1 and 5.2**, but these versions have only had basic automated tests. Versions before 4.5 are not supported.
 
 Use the same ZIP in Blender 4.5 LTS and Blender 5.0–5.3. The extension selects the available Grease Pencil data collection and strip timing properties automatically. In Blender 4.5 the Video Editor uses the active scene. In newer versions the workspace may have a separate editing scene. The extension uses the Python interpreter bundled with the running Blender.
 

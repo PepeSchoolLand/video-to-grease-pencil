@@ -24,7 +24,13 @@ It also works with color animation:
 
 Do not use the green **Code > Download ZIP** button to install. That is the source code, not the add-on.
 
-Requires **Blender 4.5 LTS to 5.3**. Tested on Windows. Linux and macOS have not been tested.
+### Blender versions
+
+**Recommended: Blender 5.3.** This is the version used to test the add-on and record the videos.
+
+It should also work in **Blender 4.5 LTS, 5.0, 5.1 and 5.2**, but these versions have only had basic automated tests. Versions before 4.5 are not supported.
+
+Tested on Windows. Linux and macOS have not been tested.
 
 ## Quick start
 
