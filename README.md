@@ -62,3 +62,7 @@ Both need Python 3.11 or later. Tests run in a temporary Blender profile. Design
 ## License
 
 [GPL-3.0-or-later](LICENSE). Made by [Pepe-School-Land](https://pepe-school-land.com).
+
+### Name and logo
+
+The GPL covers the code. It does not grant trademark rights to the Pepe-School-Land name or logo. Do not use them to promote or sell your own version, or to suggest that it is official. Mark modified versions as changed and keep the original copyright and license notices.
