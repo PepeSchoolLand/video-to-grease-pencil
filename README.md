@@ -2,6 +2,12 @@
 
 A free Blender add-on that converts 2D animation into **editable Grease Pencil drawings**. Give it a video, an image sequence or a single image and get real strokes and fills you can edit, sculpt and recolor in your 3D scene.
 
+![A playing video is dragged into Blender, becomes a Grease Pencil drawing and is sculpted](docs/images/video-to-drawing.gif)
+
+*Pencil test from the film **Wolfwalkers** (Cartoon Saloon, 2020) — see [Credits](#credits).*
+
+It also works with color animation:
+
 ![Dropping a video into Blender, choosing Lines and Fills, and watching the drawings appear](docs/images/convert.gif)
 
 *Princess Mononoke fan art animation by **@tuatsss** — see [Credits](#credits).*
@@ -42,11 +48,7 @@ You can also use **File > Import > Pepe-School-Land Video to Grease Pencil**, or
 
 ![Moving the points of an ear in Edit Mode](docs/images/edit-points.gif)
 
-**Sculpt.** From a playing video to lines you can push and pull with the Grease Pencil brushes.
-
-![A playing video is dragged into Blender, becomes a Grease Pencil drawing and is sculpted](docs/images/video-to-drawing.gif)
-
-*Pencil test from the film **Wolfwalkers** (Cartoon Saloon, 2020) — see [Credits](#credits).*
+**Sculpt.** Push and pull the lines with the Grease Pencil brushes, as in the first video on this page.
 
 **Recolor.** Change the materials and the whole animation follows.
 

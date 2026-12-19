@@ -4,12 +4,20 @@ Convert local images, image sequences and videos to editable Grease Pencil drawi
 
 ## The process at a glance
 
+![A playing video is dragged into Blender, becomes a Grease Pencil drawing and is sculpted](images/video-to-drawing.gif)
+
+A normal video file plays, is dragged into the camera view and becomes an editable drawing. The Grab brush then reshapes the ears and the snout. The player and the dragged thumbnail are illustrated. The menus, conversion and result are recorded in Blender.
+
+*Pencil test from the film **Wolfwalkers** (Cartoon Saloon, 2020) — see [Credits](#credits).*
+
+The same steps with a color animation:
+
 ![Dropping a video into Blender, choosing Lines and Fills, and watching the drawings appear](images/convert.gif)
 
 1. Drop a video into the 3D Viewport.
 2. Choose Lines Only, Fills Only or Lines & Fills.
 3. Check the settings and click **Convert to Grease Pencil**.
-4. The drawings appear as they are traced. The GIF speeds this up: the 72 frames took about three minutes.
+4. The drawings appear as they are traced. The videos speed this up: the 72 frames of the color animation took about three minutes.
 
 *Princess Mononoke fan art animation by **@tuatsss** — see [Credits](#credits).*
 
@@ -36,10 +44,6 @@ To reduce them:
 
 ### Pencil test
 
-![A playing video is dragged into Blender, becomes a Grease Pencil drawing and is sculpted](images/video-to-drawing.gif)
-
-A normal video file plays, is dragged into the camera view and becomes an editable drawing. The Grab brush then reshapes the ears and the snout. The player and the dragged thumbnail are illustrated. The menus, conversion and result are recorded in Blender.
-
 ![A pencil test next to its Grease Pencil conversion](images/before-after-lines.gif)
 
 *Pencil test from the film **Wolfwalkers** (Cartoon Saloon, 2020) — see [Credits](#credits).*
@@ -52,7 +56,7 @@ Both clips use **Lines & Fills**. Lines Only rejects this pencil test with "Too 
 
 Enter Edit Mode to move points. Unlock the Fills layer first if you want lines and fills to move together.
 
-Use Sculpt Mode to push and pull the lines of the current drawing, as shown in [Pencil test](#pencil-test).
+Use Sculpt Mode to push and pull the lines of the current drawing, as shown in [The process at a glance](#the-process-at-a-glance).
 
 ![Changing the fill materials recolors all frames](images/recolor.gif)
 
