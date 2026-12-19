@@ -1,0 +1,36 @@
+# 08 · Resultados de referencia
+
+Ejecución en Windows sobre el código extraído de la extensión 0.5.12. Perfil temporal independiente, sin interfaz. El instalador original tiene la siguiente huella SHA-256.
+
+`85d819dd9b96c5f55173c7ce585d29573f6960c535d9b00242ce67278e5f8a15`
+
+## Matriz de pruebas
+
+| Blender | Casos completados | Serie = paralelo en Plus | Casos con misma firma y recuentos que 5.3 |
+|---|---|---|---|
+| 4.5.0 | 8 / 8 | Sí | 8 / 8 |
+| 5.0.1 | 8 / 8 | Sí | 8 / 8 |
+| 5.1.1 | 8 / 8 | Sí | 8 / 8 |
+| 5.2.2 LTS | 8 / 8 | Sí | 8 / 8 |
+| 5.3.0 | 8 / 8 | Sí | 8 / 8 |
+
+## Blender 5.3.0
+
+| Caso | Claves Lines | Claves Fills | Materiales | Firma abreviada |
+|---|---|---|---|---|
+| still | 1 | 0 | 4 | `2b4cb6a8d6db6f` |
+| pair_png | 1 | 1 | 8 | `4c0aa3c03980ab` |
+| pair_video | 6 | 6 | 8 | `2c7f1a9596c3e1` |
+| solo_ink | 5 | 0 | 4 | `8a6c50ea58adb0` |
+| solo_paint | 0 | 6 | 4 | `1c0793db36782a` |
+| sequence | 2 | 1 | 6 | `ba7528db839237` |
+| mixed_serial | 5 | 5 | 4 | `3ffedab5c81b8b` |
+| mixed_parallel | 5 | 5 | 4 | `3ffedab5c81b8b` |
+
+## Interpretación
+
+Los dos primeros fotogramas repetidos explican las cinco claves del clip conjunto de seis muestras. Los pases de color se procesaron en las seis muestras. No se debe deducir que una versión ha perdido un fotograma mirando solo el número de claves.
+
+La firma incluye nombres de capas, número de fotograma y, si existen, position, radius, opacity y vertex_color redondeados a cinco decimales. El registro añade recuentos de materiales y claves. No compara todos los polígonos, límites de curvas, índices de material, colores de relleno, píxeles renderizados, memoria ni rendimiento. Estos resultados no certifican los menús, el audio, las cámaras, la cancelación, el streaming o todas las combinaciones posibles.
+
+Las firmas completas se encuentran en tests/baseline.json.

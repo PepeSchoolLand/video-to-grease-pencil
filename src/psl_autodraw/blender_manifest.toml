@@ -1,0 +1,14 @@
+schema_version = "1.0.0"
+id = "psl_autodraw"
+version = "0.5.12"
+name = "Pepe-School-Land Video to Grease Pencil"
+tagline = "Convert images, image sequences and videos to editable Grease Pencil drawings"
+maintainer = "Pepe-School-Land"
+website = "https://pepe-school-land.com"
+type = "add-on"
+tags = ["Grease Pencil", "Animation"]
+blender_version_min = "4.5.0"
+license = ["SPDX:GPL-3.0-or-later"]
+
+[permissions]
+files = "Read local images and videos and write temporary drawing data"
