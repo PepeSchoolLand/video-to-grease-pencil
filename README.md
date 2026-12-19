@@ -1,5 +1,7 @@
 # Pepe-School-Land Video to Grease Pencil
 
+**[⬇ Download the latest version](https://github.com/PepeSchoolLand/video-to-grease-pencil/releases/latest)** · [Manual](docs/manual.md)
+
 A free Blender add-on that converts 2D animation into **editable Grease Pencil drawings**. Give it a video, an image sequence or a single image and get real strokes and fills you can edit, sculpt and recolor in your 3D scene.
 
 ![A playing video is dragged into Blender, becomes a Grease Pencil drawing and is sculpted](docs/images/video-to-drawing.gif)

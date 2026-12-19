@@ -1,5 +1,7 @@
 # Pepe-School-Land Video to Grease Pencil 0.5.13
 
+**[⬇ Download the latest version](https://github.com/PepeSchoolLand/video-to-grease-pencil/releases/latest)**
+
 Convert local images, image sequences and videos to editable Grease Pencil drawings. Blender 5.3 is recommended. See [Compatibility](#compatibility) for earlier versions.
 
 ## The process at a glance
