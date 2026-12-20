@@ -58,7 +58,7 @@ Both videos need a white background and the same size, frame rate and length. Se
 
 You can also use **File > Import > Pepe-School-Land Video to Grease Pencil**, or right-click a strip in the Video Editor.
 
-> **Color conversion is not perfect.** It can leave small gaps between colors, patches of a similar color, rough edges or dark shades merged into black, even when you use separate line and color videos. Expect some cleanup. See [Color artifacts](docs/manual.md#color-artifacts).
+> **Color conversion is not perfect.** It can leave small gaps between colors, patches of a similar color, rough edges or dark shades merged into black, even when you use separate line and color videos. Expect some cleanup. See [Color artifacts](docs/manual.md#color-artifacts) and [Remaining gaps](docs/manual.md#remaining-gaps) with two videos.
 
 ![Enlarged areas of a conversion: light bits around a small buckle, gaps where fine lines meet, and patches of a similar color](docs/images/color-gaps.png)
 

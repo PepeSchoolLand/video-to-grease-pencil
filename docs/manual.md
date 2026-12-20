@@ -37,24 +37,7 @@ Converting a color video is not perfect. The add-on has to guess which pixels ar
 - Edges around dark areas can look rough, and small color patches or gaps can appear.
 - Similar shades can become one color, and the result can vary slightly from frame to frame.
 
-**Two separate videos give a cleaner result, but not a perfect one.** Small gaps can remain, mostly around thin or very small shapes. They are easy to miss at normal size and show up when you zoom in:
-
-![Enlarged areas of a conversion: light bits around a small buckle, gaps where fine lines meet, and patches of a similar color](images/color-gaps.png)
-
-*Princess Mononoke fan art animation by **@tuatsss** — see [Credits](#credits).*
-
-1. **Light bits around small dark details**, where a few pixels are read as another color.
-2. **Gaps where fine lines meet**, such as hair or fur, because the color does not always reach the line.
-3. **Patches of a similar color** along the border between two colors.
-
-The add-on already fills specks of one or two pixels and very thin white gaps. Larger white highlights are kept.
-
-To reduce them:
-
-- Use a clean, high-quality video with flat colors and clear outlines.
-- If you can export lines and colors as two videos, use [Separate passes](#separate-passes). This usually gives a cleaner result.
-- Try **Preview One Frame** and compare the Detail levels before converting the whole video.
-- Fix what remains by editing the strokes, fills and materials. To hide a speck, unlock the Fills layer and delete the small light shape or extend the color around it.
+If you can export lines and color as two videos, use [Separate passes](#separate-passes). This usually gives a cleaner result.
 
 ### Separate passes
 
@@ -71,9 +54,27 @@ To reduce them:
 5. Check the thumbnails. The add-on assigns Lines and Fills from the content. If they are the wrong way round, click the arrows between them.
 6. Click **Convert to Grease Pencil**. You get one object with Lines above Fills.
 
-Zoom in to check the result. Small gaps can remain between colors. See [Color artifacts](#color-artifacts).
-
 **Fills Only** and separate passes use their own method for flat colors, so their dialog has no Advanced Settings. Do not use Flat Colors Plus for a video without lines, because it treats dark colors as ink. Neighboring colors overlap slightly under each other to avoid gaps.
+
+#### Remaining gaps
+
+**Two separate videos give a cleaner result, but not a perfect one.** Small gaps can remain, mostly around thin or very small shapes. They are easy to miss at normal size and show up when you zoom in:
+
+![Enlarged areas of a conversion: light bits around a small buckle, gaps where fine lines meet, and patches of a similar color](images/color-gaps.png)
+
+*Princess Mononoke fan art animation by **@tuatsss** — see [Credits](#credits).*
+
+1. **Light bits around small dark details**, where a few pixels are read as another color.
+2. **Gaps where fine lines meet**, such as hair or fur, because the color does not always reach the line.
+3. **Patches of a similar color** along the border between two colors.
+
+The add-on already fills specks of one or two pixels and very thin white gaps. Larger white highlights are kept.
+
+To reduce them:
+
+- Use a clean, high-quality video with flat colors and clear outlines.
+- Try **Preview One Frame** and compare the Detail levels before converting the whole video.
+- Fix what remains by editing the strokes, fills and materials. To hide a speck, unlock the Fills layer and delete the small light shape or extend the color around it.
 
 #### More details
 
