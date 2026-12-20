@@ -96,6 +96,8 @@ Both clips use **Lines & Fills**. Lines Only rejects this pencil test with "Too 
 
 ### Edit the result
 
+These examples use a drawing made from [two videos](#separate-passes).
+
 ![Moving the points of an ear in Edit Mode](images/edit-points.gif)
 
 ![Changing the fill materials recolors all frames](images/recolor.gif)
@@ -193,7 +195,7 @@ The Video Editor shows Auto Adjustments on the resulting drawing. In Object Prop
 
 ## Detail and presets
 
-![The same frame converted with Draft, Balanced and High Detail](images/detail-levels.png)
+![The same frame converted from two videos with Draft, Balanced and High Detail](images/detail-levels.png)
 
 ### Conversion time
 
