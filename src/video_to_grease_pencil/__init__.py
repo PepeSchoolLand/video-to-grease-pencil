@@ -21,11 +21,12 @@ from .tracing import trace_frame
 
 SCHOOL_NAME = "Pepe-School-Land"
 ADDON_NAME = SCHOOL_NAME + " Video to Grease Pencil"
-VERSION = "0.5.15"
+VERSION = "0.5.15-beta"
+VERSION_LABEL = VERSION.replace("-", " ")
 SIDEBAR = "PSL Grease Pencil"
 CONVERT_LABEL = SCHOOL_NAME + " · Convert to Grease Pencil"
 DROP_LABEL = SCHOOL_NAME + " Convert to Grease Pencil"
-PANEL_TITLE = ADDON_NAME + " " + VERSION
+PANEL_TITLE = ADDON_NAME + " " + VERSION_LABEL
 
 
 def is_drawing(ob):
@@ -2005,7 +2006,7 @@ class PSL_OT_drop_media(MediaImport, bpy.types.Operator):
 
     def draw(self, context):
         header = self.layout.row(align=True)
-        header.label(text=CONVERT_LABEL + " " + VERSION, **school_icon())
+        header.label(text=CONVERT_LABEL + " " + VERSION_LABEL, **school_icon())
         self.layout.separator()
         self.layout.label(text=Path(self.filepath).name, icon='FILE')
         if self.kind == 'VIDEO' and not self.combined:
