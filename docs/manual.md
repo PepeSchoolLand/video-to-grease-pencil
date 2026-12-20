@@ -1,4 +1,4 @@
-# Pepe-School-Land Video to Grease Pencil 0.5.14
+# Pepe-School-Land Video to Grease Pencil 0.5.15
 
 **[⬇ Download the latest version](https://github.com/PepeSchoolLand/video-to-grease-pencil/releases/latest)**
 
@@ -37,12 +37,24 @@ Converting a color video is not perfect. The add-on has to guess which pixels ar
 - Edges around dark areas can look rough, and small color patches or gaps can appear.
 - Similar shades can become one color, and the result can vary slightly from frame to frame.
 
+**Two separate videos give a cleaner result, but not a perfect one.** Small gaps can remain, mostly around thin or very small shapes. They are easy to miss at normal size and show up when you zoom in:
+
+![Enlarged areas of a conversion: light bits around a small buckle, gaps where fine lines meet, and patches of a similar color](images/color-gaps.png)
+
+*Princess Mononoke fan art animation by **@tuatsss** — see [Credits](#credits).*
+
+1. **Light bits around small dark details**, where a few pixels are read as another color.
+2. **Gaps where fine lines meet**, such as hair or fur, because the color does not always reach the line.
+3. **Patches of a similar color** along the border between two colors.
+
+The add-on already fills specks of one or two pixels and very thin white gaps. Larger white highlights are kept.
+
 To reduce them:
 
 - Use a clean, high-quality video with flat colors and clear outlines.
 - If you can export lines and colors as two videos, use [Separate passes](#separate-passes). This usually gives a cleaner result.
 - Try **Preview One Frame** and compare the Detail levels before converting the whole video.
-- Fix what remains by editing the strokes, fills and materials.
+- Fix what remains by editing the strokes, fills and materials. To hide a speck, unlock the Fills layer and delete the small light shape or extend the color around it.
 
 ### Pencil test
 
@@ -111,7 +123,7 @@ For videos and image sequences, open Advanced Settings > Performance. Automatic 
 
 ## Install
 
-Open Edit → Preferences → Add-ons → Install from Disk, select Pepe-School-Land_Video_to_Grease_Pencil_0_5_14.zip and allow Blender to replace the previous version. Keep the ZIP intact.
+Open Edit → Preferences → Add-ons → Install from Disk, select Pepe-School-Land_Video_to_Grease_Pencil_0_5_15.zip and allow Blender to replace the previous version. Keep the ZIP intact.
 
 ## Draw Mode and crossings
 
@@ -241,12 +253,31 @@ Choose Color Detection > Flat Colors Plus for painted animation with dark ink. I
 
 ## Separate passes
 
+**This is the best way to convert an animation with lines and color.** Export two videos from your drawing software, one with only the lines and one with only the color, and drag both into the 3D Viewport at the same time.
+
+![Two videos, one with lines and one with color, are dragged together into Blender and converted into one drawing](images/separate-passes.gif)
+
+*Princess Mononoke fan art animation by **@tuatsss** — see [Credits](#credits).* *The two videos were prepared for this example. The players and the dragged thumbnails are illustrated. The dialog, conversion and result are recorded in Blender.*
+
+1. **Lines video:** dark lines on white, without color. Keep hidden lines hidden by filling the shapes with white.
+2. **Color video:** flat colors on white, without outlines.
+3. Give both the same size, frame rate and number of frames.
+4. Select both files and drag them in together. The file names and order do not matter.
+5. Check the thumbnails. The add-on assigns Lines and Fills from the content. If they are the wrong way round, click the arrows between them.
+6. Click **Convert to Grease Pencil**. You get one object with Lines above Fills.
+
+Zoom in to check the result. Small gaps can remain between colors. See [Color artifacts](#color-artifacts).
+
+**Fills Only** and separate passes use their own method for flat colors, so their dialog has no Advanced Settings. Do not use Flat Colors Plus for a video without lines, because it treats dark colors as ink. Neighboring colors overlap slightly under each other to avoid gaps.
+
+### More details
+
 Drop two matching videos into the 3D Viewport. Choose Pepe-School-Land Convert to Grease Pencil to preview both passes. For two still images choose Convert Separate Passes.
 With one image, choose Convert Separate Passes and select the other file. The second file may be in another folder.
 The preview estimates the order from sampled coverage. Check the thumbnails and swap if needed.
 Use lines on white with white occluders, and flat colors without outlines on white.
 The selected range shares a palette of up to 40 colors by default, learned before tracing.
-A single drawing receives Lines above Fills. The line thickness default here is 1.02. Clean White Edges gently reduces white contamination on narrow strokes. Turn it off when working with intentional highlights.
+A single drawing receives Lines above Fills. The line thickness default here is 1.02. Clean White Edges removes the white specks that can appear on fine lines and at their tips, most visible over dark colors. It gives those points the ink color and turns the paper mixed into them into transparency. Colored lines and wide pale lines are kept. It is on by default. Turn it off to keep the original pale color of fine lines.
 Audio and camera reference use the line video, or the color video for Fills Only.
 
 ## Credits

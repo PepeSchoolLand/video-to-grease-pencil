@@ -67,6 +67,57 @@ cfg.processing='PARALLEL'
 cfg.parallel_workers=2
 z=draw('mixed_parallel',combined,['Lines','Fills'])
 assert a==z,'Selected GP attributes differ between serial and parallel paths'
+# Small ink marks need a dark material, because Solid view ignores per-curve colors.
+for cap in (1,8):
+    cfg.max_fill_materials=cap
+    cfg.color_mode='AUTO'
+    data=ad.gp_data().new('marks')
+    ring=np.zeros((5,2))
+    wash=dict(p=ring,color=np.array([.8,.8,.8]),exact=True)
+    marks=[dict(p=ring,color=np.array([.02,.02,.02]),exact=True,solid=True) for i in range(2)]
+    ad.limited_slots(data,[[],[],[]],[wash]+marks,True,cfg)
+    base=lambda m:tuple(data.materials[m['slot']].grease_pencil.fill_color)[:3]
+    assert max(base(marks[0]))<.05 and marks[0]['slot']==marks[1]['slot'],base(marks[0])
+    assert min(base(wash))>.9 and len(data.materials)==2
+    ad.gp_data().remove(data)
+cfg.property_unset('max_fill_materials')
+# A pale hairline takes the page ink and becomes transparent. Real colors and wide gray lines stay.
+def ink_line(color,width):
+    color=np.array(color,float)
+    return dict(p=np.column_stack((np.arange(len(color)),np.zeros(len(color)))),width=np.full(len(color),width),tint=color.copy(),color=np.median(color,axis=0))
+black,hair,yellow,wide=ink_line([[0,0,0]]*20,4.),ink_line([[.4]*3]*4+[[.8]*3]*3,1.),ink_line([[.8,.7,.1]]*6,1.),ink_line([[.6]*3]*6,5.)
+ad.tracing.clean_ink_edges([black,hair,yellow,wide],np.ones(3))
+assert hair['tint'].max()<1e-6 and np.allclose(hair['alpha'],[.6]*4+[.2]*3) and hair['color'].max()<1e-6
+assert all('alpha' not in x for x in (black,yellow,wide)) and np.allclose(yellow['tint'],[.8,.7,.1]) and np.allclose(wide['tint'],.6)
+# Touching colors overlap under the one painted later. Visible borders and white areas stay put,
+# apart from the usual rounding of sharp corners.
+from video_to_grease_pencil import precision
+u=np.full((120,160,3),255,np.uint8)
+u[20:100,20:100]=(40,60,90)
+u[20:100,100:140]=(90,20,30)
+u[50:70,40:60]=255
+table=precision.prepare(np.array([[40,60,90],[90,20,30]]))
+rings,_=precision.trace(u,table)
+assert [k for _,k,_ in rings]==[1,2,0],[k for _,k,_ in rings]
+big,small,white=[p for _,_,p in rings]
+assert 100.2<big[:,0].max()<101.2 and abs(big[:,0].min()-19.5)<.5 and abs(big[:,1].max()-99.5)<.5
+assert abs(small[:,0].min()-99.5)<.5 and abs(small[:,0].max()-139.5)<.5
+assert abs(white[:,0].min()-39.5)<.5 and abs(white[:,0].max()-59.5)<.5
+# Hairline paper gaps take the color around them. Thicker highlights and open paper stay.
+spot=np.ones((40,60),np.uint8)
+spot[:,30:]=2
+spot[5,5]=spot[10,8:20]=0
+spot[12:22,29:31]=0
+spot[35,5:7]=3
+spot[20:23,3:6]=3
+spot[20:23,20:23]=4
+spot[25:28,10:13]=spot[30:38,40:42]=spot[0:3,50]=0
+done=precision.fill_specks(spot,np.array([[255,255,255],[0,14,26],[90,20,30],[200,40,40],[18,26,24]]))
+assert (done[20:23,3:6]==3).all() and (done[20:23,20:23]==1).all()
+assert (done[35,5:7]==1).all() and done[5,5]==1 and (done[10,8:20]==1).all() and set(np.unique(done[12:22,29:31]))=={1,2}
+assert (done[25:28,10:13]==0).all() and (done[0:3,50]==0).all() and (done[30:38,40:42]==2).all()
+ids=precision.components(np.array([[1,1,2],[2,1,2],[1,2,1]]))
+assert len(np.unique(ids))==6 and ids[0,0]==ids[1,1] and ids[0,2]==ids[1,2]
 # Camera fit. Every corner must stay in frame and the tighter side must touch it.
 from mathutils import Vector, Euler
 from bpy_extras.object_utils import world_to_camera_view

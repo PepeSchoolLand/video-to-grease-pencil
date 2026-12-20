@@ -1,6 +1,6 @@
 schema_version = "1.0.0"
 id = "psl_autodraw"
-version = "0.5.14"
+version = "0.5.15"
 name = "Pepe-School-Land Video to Grease Pencil"
 tagline = "Convert videos and images to editable Grease Pencil drawings"
 maintainer = "Pepe-School-Land"

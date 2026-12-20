@@ -2028,57 +2028,52 @@ def trace_frame(rgb, alpha, cfg):
 
 
 def clean_ink_edges(lines, paper):
-    """Remove a short white matte only where stroke width and local color agree."""
+    """Turn paper mixed into narrow strokes into transparency, keeping the ink color.
+
+    A line thinner than a pixel is sampled together with the paper around it.
+    The result looks the same on paper, without white specks over dark paint.
+    """
     if paper is None or np.min(paper) < .93:
         return
-    for line in lines:
-        tint = line.get('tint')
-        if tint is None or len(tint) < 5 or line.get('loop') or 'alpha' in line:
-            continue
-        width = line['width']
-        if np.ptp(width) < .18 or np.ptp(tint.mean(axis=1)) < .12:
-            continue
-        # Compare with a stable pair of samples on the same stroke, never a global palette.
-        arc = np.r_[0., np.cumsum(np.linalg.norm(np.diff(line['p'], axis=0), axis=1))]
-        stable = np.max(np.abs(np.diff(tint, axis=0)), axis=1) < .075
-        anchor = np.minimum(width[:-1], width[1:])
-        candidates = np.flatnonzero(stable & (anchor > 1.) & (tint[:-1].mean(axis=1) < .64))
-        if not len(candidates):
-            continue
+    strokes = [line for line in lines if line.get('tint') is not None and 'alpha' not in line and len(line['tint'])]
+    refs = []
+    for line in strokes:
+        # The strongest quarter of a stroke is the least affected by the paper.
+        ink = np.linalg.norm(paper - line['tint'], axis=1) / 1.73205
+        refs.append(np.median(line['tint'][ink >= np.percentile(ink, 75)], axis=0))
+    solid = [np.linalg.norm(paper - ref) / 1.73205 > .6 for ref in refs]
+    # Pigments found elsewhere on the page, for strokes that are pale from end to end.
+    page = []
+    for k in sorted(np.flatnonzero(solid), key=lambda k: -len(strokes[k]['p'])):
+        if len(page) < 12 and min((np.linalg.norm(refs[k] - ink) for ink in page), default=1.) > .12:
+            page.append(refs[k])
+    page.sort(key=lambda ink: -np.linalg.norm(paper - ink))
+    for line, ref, own in zip(strokes, refs, solid):
+        tint = line['tint']
+        if own and np.median(line['width']) < 2.4:
+            # A hairline may never reach full ink. Use the same pigment at full strength.
+            for ink in page:
+                delta = paper - ink
+                white = (ref - ink) @ delta / (delta @ delta)
+                if white > 0. and np.max(np.abs(ref - ink - white * delta)) < .045:
+                    ref = ink
+                    break
         color = tint.copy()
         opacity = np.ones(len(tint), dtype=np.float32)
-        for i in np.flatnonzero((width < 2.1) & (tint.mean(axis=1) > .12)):
-            near = candidates[np.abs(arc[candidates] - arc[i]) <= 8.]
-            near = near[(anchor[near] > width[i] * 1.18) & (np.abs(arc[near+1] - arc[i]) <= 8.)]
-            if not len(near):
-                continue
-            left, right = near[near+1 < i], near[near > i]
-            if len(left) and len(right):
-                refs = [left[-1], right[0]]
-                if np.max(np.abs(tint[refs[0]] - tint[refs[1]])) > .08:
-                    continue
-            elif len(right) and arc[i] <= 5.:
-                refs = [right[0]]
-            elif len(left) and arc[-1] - arc[i] <= 5.:
-                refs = [left[-1]]
-            else:
-                continue
-            ref = (tint[refs] + tint[np.add(refs, 1)]).mean(axis=0) * .5
-            delta = paper - ref
-            white = float(np.dot(tint[i] - ref, delta) / np.dot(delta, delta))
-            if not .12 < white < .94:
-                continue
-            residual = tint[i] - ref - white * delta
-            if np.max(np.abs(residual)) > .04:
-                continue
-            # Keep some of the original variation and let the underlying fill show through.
-            strength = min(.92, (white - .12) * 6., (1. - width[i] / min(anchor[refs])) * 3.)
-            color[i] = tint[i] - strength * white * delta
-            opacity[i] = 1. - strength * white * .55
+        best = np.full(len(tint), .045)
+        for ink in [ref] if own else page:
+            delta = paper - ink
+            white = (tint - ink) @ delta / (delta @ delta)
+            # A different hue is not diluted ink. Leave it alone.
+            error = np.max(np.abs(tint - ink - white[:, None] * delta), axis=1)
+            use = (line['width'] < 2.4) & (white > .12) & (white < .97) & (error < best)
+            color[use] = ink
+            opacity[use] = 1. - white[use]
+            best[use] = error[use]
         if opacity.min() < 1.:
             line['tint'] = color.clip(0., 1.)
             line['alpha'] = opacity
-
+            line['color'] = np.median(line['tint'], axis=0)
 
 
 def sample_frame(rgb, alpha, cfg):

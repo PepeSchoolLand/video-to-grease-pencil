@@ -21,7 +21,7 @@ It also works with color animation:
 
 ## Download and install
 
-1. Open [**Releases**](https://github.com/PepeSchoolLand/video-to-grease-pencil/releases/latest) and download `Pepe-School-Land_Video_to_Grease_Pencil_0_5_14.zip`. Do not unzip it.
+1. Open [**Releases**](https://github.com/PepeSchoolLand/video-to-grease-pencil/releases/latest) and download `Pepe-School-Land_Video_to_Grease_Pencil_0_5_15.zip`. Do not unzip it.
 2. In Blender, open **Edit > Preferences > Add-ons > Install from Disk** and select the ZIP.
 
 Do not use the green **Code > Download ZIP** button to install. That is the source code, not the add-on.
@@ -44,11 +44,25 @@ In Object Mode, drag a video into the 3D Viewport and choose what it contains:
 | **Fills Only** | A flat color pass without outlines |
 | **Lines & Fills** | Finished flat-color animation with dark outlines |
 
-Got separate line and color videos? Drag **both at once**. This gives the cleanest result. Both files must match in size, frame rate and length.
+### Best way to bring in lines and color
+
+Export your animation as **two videos, one with only the lines and one with only the color**, and drag **both at once**. The add-on detects which is which and creates a single drawing with Lines above Fills. This gives the cleanest result, because nothing has to be guessed.
+
+![Two videos, one with lines and one with color, are dragged together into Blender and converted into one drawing](docs/images/separate-passes.gif)
+
+*Princess Mononoke fan art animation by **@tuatsss** — see [Credits](#credits).*
+
+Both videos need a white background and the same size, frame rate and length. See [Separate passes](docs/manual.md#separate-passes).
+
+### Other ways to import
 
 You can also use **File > Import > Pepe-School-Land Video to Grease Pencil**, or right-click a strip in the Video Editor.
 
-> **Color conversion is not perfect.** You may see artifacts such as dark shades merging into black, rough edges or small color patches. Expect some cleanup. See [Color artifacts](docs/manual.md#color-artifacts).
+> **Color conversion is not perfect.** It can leave small gaps between colors, patches of a similar color, rough edges or dark shades merged into black, even when you use separate line and color videos. Expect some cleanup. See [Color artifacts](docs/manual.md#color-artifacts).
+
+![Enlarged areas of a conversion: light bits around a small buckle, gaps where fine lines meet, and patches of a similar color](docs/images/color-gaps.png)
+
+*Princess Mononoke fan art animation by **@tuatsss** — see [Credits](#credits).*
 
 ## Edit the result
 

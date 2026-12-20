@@ -140,13 +140,106 @@ def fit(p, area):
             return (simplify_ring(p, 0.2), 1)
     return (q, 0)
 
+def components(lab):
+    """Number the four-connected areas of equal color using horizontal runs."""
+    h, w = lab.shape
+    first = np.ones((h, w), bool)
+    first[:, 1:] = lab[:, 1:] != lab[:, :-1]
+    run = np.cumsum(first).reshape(h, w) - 1
+    same = lab[1:] == lab[:-1]
+    a, b = run[:-1][same], run[1:][same]
+    root = np.arange(run[-1, -1] + 1)
+    while True:
+        x, y = root[a], root[b]
+        split = x != y
+        if not split.any():
+            return root[run]
+        a, b, x, y = a[split], b[split], x[split], y[split]
+        low = np.minimum(x, y)
+        np.minimum.at(root, x, low)
+        np.minimum.at(root, y, low)
+        while True:
+            jump = root[root]
+            if np.array_equal(jump, root):
+                break
+            root = jump
+
+def fill_specks(lab, colors):
+    """Give specks and hairline paper gaps the color around them.
+
+    Color specks under three pixels are too small to trace and would leave a
+    hole. Up to 16 pixels join a neighbor of almost the same color, which is
+    compression noise. Enclosed paper qualifies up to 24 pixels if it is never
+    three pixels thick. Highlights, holes and paper open to the background stay.
+    """
+    h, w = lab.shape
+    ids = components(lab)
+    size = np.bincount(ids.ravel())
+    near = [(i, j) for i in (0, 1, 2) for j in (0, 1, 2)]
+    paper = np.pad(lab == 0, 1)
+    block = np.ones((h, w), bool)
+    for i, j in near:
+        block &= paper[i:i + h, j:j + w]
+    thin = size <= 24
+    thin[np.concatenate((ids[0], ids[-1], ids[:, 0], ids[:, -1]))] = False
+    thin[ids[block]] = False
+    tiny = size[ids] < 3
+    gap = np.where(lab == 0, thin[ids], size[ids] <= 16)
+    if not gap.any():
+        return lab
+    y, x = np.where(gap)
+    own = lab[y, x]
+    # Paper never spreads, and larger specks only accept a matching color.
+    match = ((colors[:, None] - colors[None]) ** 2).sum(2) < 28 ** 2
+    match[:, 0] = False
+    free = (own == 0) | tiny[y, x]
+    out = np.pad(np.where(gap, 255, lab), 1, constant_values=255)
+    for _ in range(6):
+        around = np.stack([out[y + i, x + j] for i, j in near])
+        known = around != 255
+        fits = np.where(known, around, 0)
+        votes = np.stack([(around == k).sum(0) for k in around])
+        votes[~known | (around == 0) | ~(free | match[own, fits])] = 0
+        found = votes.max(0) > 0
+        out[y[found] + 1, x[found] + 1] = around[votes.argmax(0), np.arange(len(x))][found]
+        y, x, own, free = y[~found], x[~found], own[~found], free[~found]
+        if not len(y):
+            break
+    out[y + 1, x + 1] = np.where(free, 0, own)
+    return out[1:-1, 1:-1]
+
+def tuck(p, order, rank):
+    """Extend a contour under the areas painted after it, so no gap shows between colors.
+
+    Visible borders stay put: the later area covers the extension. Paper that
+    is not painted keeps its exact edge.
+    """
+    h, w = order.shape
+
+    def covered(q):
+        x, y = np.floor(q + .5).astype(int).T
+        inside = (x >= 0) & (x < w) & (y >= 0) & (y < h)
+        return inside & (order[y.clip(0, h - 1), x.clip(0, w - 1)] > rank)
+    step = np.roll(p, -1, axis=0) - p
+    side = covered(p + step * .5 + np.column_stack((step[:, 1], -step[:, 0])) * .5)
+    side &= np.roll(side, 1)
+    tangent = np.roll(p, -2, axis=0) - np.roll(p, 2, axis=0)
+    normal = np.column_stack((tangent[:, 1], -tangent[:, 0]))
+    normal /= np.maximum(1., np.linalg.norm(normal, axis=1))[:, None]
+    reach = np.zeros(len(p))
+    for size in (.6, 1.2):
+        # Leave room for the far side of a thin area. Crossing contours fill badly.
+        side &= covered(p + normal * size) & covered(p + normal * size * 2)
+        reach[side] = size
+    return p + normal * reach[:, None]
+
 def trace(u, table):
     y, x = np.where(u[:, :, 1] < 248)
     if not len(y):
         return ([], 0)
     top = max(0, y.min() - 3)
     left = max(0, x.min() - 3)
-    lab = classify(u[top:y.max() + 4, left:x.max() + 4], table)
+    lab = fill_specks(classify(u[top:y.max() + 4, left:x.max() + 4], table), table[0])
     h, w = lab.shape
     stride = w + 1
     pad = np.pad(lab, 1, constant_values=255)
@@ -155,8 +248,8 @@ def trace(u, table):
         y, x = np.where(lab != side)
         for k, j in zip(lab[y, x].tolist(), (y * stride + x).tolist()):
             edges[k].append((j + a, j + b))
-    out = []
-    refits = 0
+    area_id = components(lab)
+    rings = []
     for k, segments in edges.items():
         links = defaultdict(list)
         for a, b in segments:
@@ -180,11 +273,24 @@ def trace(u, table):
             if k == 0 and (x.min() == 0 or y.min() == 0 or x.max() == w or (y.max() == h)):
                 continue
             p = np.column_stack((x, y)) - 0.5
-            q, retry = fit(p, area)
-            refits += retry
-            if len(q) >= 3:
-                out.append((area, k, (q + [left, top]).astype('f')))
-    return (sorted(out, key=lambda item: -item[0]), refits)
+            rings.append((area, k, p))
+    rings.sort(key=lambda item: -item[0])
+    # Paint order of every area. Skipped specks may be covered, open paper may not.
+    order = np.full(area_id.max() + 1, len(rings))
+    order[np.unique(area_id[lab == 0])] = -1
+    for rank, (_, _, p) in enumerate(rings):
+        step = np.roll(p, -1, axis=0) - p
+        x, y = np.floor(p + step * .5 + np.column_stack((-step[:, 1], step[:, 0])) * .5 + .5).astype(int).T
+        order[area_id[y, x]] = rank
+    order = order[area_id]
+    out = []
+    refits = 0
+    for rank, (area, k, p) in enumerate(rings):
+        q, retry = fit(tuck(p, order, rank), area)
+        refits += retry
+        if len(q) >= 3:
+            out.append((area, k, (q + [left, top]).astype('f')))
+    return (out, refits)
 
 def marks(rgb, table):
     rings, _ = trace(rgb, table)

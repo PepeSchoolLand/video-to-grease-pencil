@@ -34,3 +34,9 @@ Los dos primeros fotogramas repetidos explican las cinco claves del clip conjunt
 La firma incluye nombres de capas, número de fotograma y, si existen, position, radius, opacity y vertex_color redondeados a cinco decimales. El registro añade recuentos de materiales y claves. No compara todos los polígonos, límites de curvas, índices de material, colores de relleno, píxeles renderizados, memoria ni rendimiento. Estos resultados no certifican los menús, el audio, las cámaras, la cancelación, el streaming o todas las combinaciones posibles.
 
 Las firmas completas se encuentran en tests/baseline.json.
+
+## Cambio de base en 0.5.15
+
+Las tablas anteriores son de la 0.5.12. En la 0.5.15 cambian las firmas de los casos de relleno (`pair_video`, `solo_paint`) porque los colores contiguos se solapan. El resto es idéntico, también el número de materiales y claves. `tests/baseline.json` recoge las ejecuciones en Blender 5.0.0, 5.1.1, 5.2.2 LTS y 5.3.0. La 4.5 no se ha ejecutado con esta versión y por eso no figura.
+
+La nueva limpieza de líneas finas (Clean White Edges) también puede cambiar las firmas de los casos con pase de línea separado (`pair_png`, `pair_video` y `solo_ink`).

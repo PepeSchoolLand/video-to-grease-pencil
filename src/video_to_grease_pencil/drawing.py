@@ -114,10 +114,18 @@ def limited_slots(data, banks, items, fill, cfg):
         # Background shading and small marks already carry per-curve colors.
         # Reserve the palette budget for editable solid paint.
         kind = 'compact' if compact else ('detail' if exact else 'pigment')
+        shade = c
         if kind != 'pigment':
-            c = np.array([1., 1., 1.] if fill else [0., 0., 0.])
+            c = shade = np.array([1., 1., 1.] if fill else [0., 0., 0.])
+        if kind == 'detail' and s.get('solid'):
+            # Solid view ignores per-curve colors, so give ink marks an ink base.
+            kind, shade = 'mark', np.asarray(s['color'])
         distances = [float(np.linalg.norm(c - t[0])) if t[2] == kind else 10. for t in bank]
-        if len(bank) < cap and min(distances, default=10.) > ((.065 if cfg.color_mode in {'FLAT', 'PLUS'} else .12) if fill else .18):
+        # Ink marks and washes share one place in the palette budget.
+        kinds = {t[2] for t in bank}
+        paired = kind in {'mark', 'detail'} and kind not in kinds and bool(kinds & {'mark', 'detail'})
+        used = len(bank) - ({'mark', 'detail'} <= kinds)
+        if (used < cap or paired) and min(distances, default=10.) > ((.065 if cfg.color_mode in {'FLAT', 'PLUS'} else .12) if fill else .18):
             tag = None if compact else ('Details' if exact else pigment_name(c))
             if tag:
                 ordinal = 1 + sum(x[3] == tag for x in bank)
@@ -125,7 +133,7 @@ def limited_slots(data, banks, items, fill, cfg):
             else:
                 label = None
             bank.append((c, len(data.materials), kind, tag))
-            material(data, c, fill, cfg, label)
+            material(data, shade, fill, cfg, label)
             i = len(bank) - 1
         else:
             if min(distances) >= 10 and not exact and not compact:

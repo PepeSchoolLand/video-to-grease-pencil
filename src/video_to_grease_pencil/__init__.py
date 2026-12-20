@@ -21,7 +21,7 @@ from .tracing import trace_frame
 
 SCHOOL_NAME = "Pepe-School-Land"
 ADDON_NAME = SCHOOL_NAME + " Video to Grease Pencil"
-VERSION = "0.5.14"
+VERSION = "0.5.15"
 SIDEBAR = "PSL Grease Pencil"
 CONVERT_LABEL = SCHOOL_NAME + " · Convert to Grease Pencil"
 DROP_LABEL = SCHOOL_NAME + " Convert to Grease Pencil"
@@ -384,7 +384,7 @@ def draw_advanced(layout, cfg, image=False, live=False, reset='psl.autodraw_rese
     box.operator(reset, text='Reset All Settings', icon='FILE_REFRESH')
 
 
-def range_control(box, cfg, prefix):
+def range_control(box, cfg, prefix, hint=True):
     first, last = _RANGES[prefix]
     key = 'range_' + prefix
     box.prop(cfg, key, text='Range')
@@ -392,7 +392,8 @@ def range_control(box, cfg, prefix):
         row = box.row(align=True)
         row.prop(cfg, first)
         row.prop(cfg, last)
-        box.label(text='To 0 includes the last frame')
+        if hint:
+            box.label(text='To 0 includes the last frame')
 
 
 _RANGES = {'strip': ('strip_first', 'strip_last'), 'video': ('video_in', 'video_out'), 'seq': ('seq_first', 'seq_last')}
@@ -1779,6 +1780,7 @@ class PSL_OT_pass_settings(bpy.types.Operator):
                 if index:
                     mid = row.column()
                     mid.alignment = 'CENTER'
+                    mid.ui_units_x = 2
                     mid.prop(self, 'flip', text="", icon='ARROW_LEFTRIGHT', toggle=True)
                 j = index ^ int(self.flip)
                 col = row.box().column()
@@ -1786,29 +1788,40 @@ class PSL_OT_pass_settings(bpy.types.Operator):
                 col.label(text=title)
                 key = 'pass%d' % j
                 if self.thumbnails and _school_icons and key in _school_icons:
-                    col.template_icon(icon_value=_school_icons[key].icon_id, scale=6)
+                    col.template_icon(icon_value=_school_icons[key].icon_id, scale=4)
                 col.label(text=Path((self.first, self.second)[j]).name)
             layout.label(text=self.hint, icon='INFO')
             layout.prop(self, 'output', expand=True)
         layout.label(text=self.info, icon='CHECKMARK')
+        # Keep the dialog short. Blender hides the confirm button when a dialog is taller than the window.
         box = layout.box()
-        box.prop(self, 'level', expand=True)
+        box.row(align=True).prop(self, 'level', expand=True)
+        row = box.row()
         if self.output != 'FILLS':
-            box.prop(self, 'thickness')
-            box.prop(self, 'clean_edges')
+            row.prop(self, 'thickness')
         if self.output != 'LINES':
-            box.prop(self, 'pigments')
-        box.prop(cfg, 'start', text='Start Frame')
-        draw_fit(box, self, context)
-        if is_still(self.first):
+            row.prop(self, 'pigments')
+        row = box.row()
+        if self.output != 'FILLS':
+            row.prop(self, 'clean_edges')
+        draw_fit(row, self, context)
+        still = is_still(self.first)
+        row = box.row()
+        row.prop(cfg, 'start', text='Start Frame')
+        if still:
             return
-        range_control(box, cfg, 'video')
-        box.prop(self, 'single')
         if not self.single:
-            box.prop(cfg, 'video_step', text='Draw Every (frames)')
-            box.prop(cfg, 'live_preview')
+            row.prop(cfg, 'video_step', text='Draw Every (frames)')
+        range_control(box, cfg, 'video', hint=False)
+        row = box.row()
+        row.prop(self, 'single')
+        if not self.single:
+            row.prop(cfg, 'live_preview')
             box.prop(cfg, 'video_audio', text='Include Audio' if self.standalone else 'Include Audio from First Output Pass')
-            draw_reference_settings(box, cfg)
+            row = box.row()
+            row.prop(cfg, 'camera_reference')
+            if cfg.camera_reference:
+                row.prop(cfg, 'reference_alpha', slider=True)
 
     def execute(self, context):
         if not prepare_import(self, context):
