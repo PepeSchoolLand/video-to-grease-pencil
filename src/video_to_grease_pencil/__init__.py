@@ -10,18 +10,18 @@ import tempfile
 import time
 
 import bpy
-from bpy.props import (BoolProperty, EnumProperty, FloatProperty, IntProperty, PointerProperty, StringProperty)
+from bpy.props import (BoolProperty, CollectionProperty, EnumProperty, FloatProperty, FloatVectorProperty, IntProperty, PointerProperty, StringProperty)
 import numpy as np
 
 from .drawing import (Book, record, attach_report, arrange, build, gp_data, group_curves, limited_slots, material,
-                      pigment_name, put_frame, reuse_loaded)
+                      pigment_name, put_frame, reuse_loaded, split_objects)
 from .media import (_IMAGE_EXT, _IMAGE_GLOB, movie_info, read_pixels, set_sequence,
                     strip_value, set_strip_value)
 from .tracing import trace_frame
 
 SCHOOL_NAME = "Pepe-School-Land"
 ADDON_NAME = SCHOOL_NAME + " Video to Grease Pencil"
-VERSION = "0.5.15-beta"
+VERSION = "0.5.16-beta"
 VERSION_LABEL = VERSION.replace("-", " ")
 SIDEBAR = "PSL Grease Pencil"
 CONVERT_LABEL = SCHOOL_NAME + " · Convert to Grease Pencil"
@@ -1194,6 +1194,17 @@ def import_video(folder, job, window):
     return scene, ob
 
 
+def separate_inks(job, scene, ob, window):
+    if not job['values'].get('ink_objects') or not ob.data.layers:
+        return
+    parts = split_objects(ob, scene)
+    if window and window.scene == scene:
+        window.view_layer.update()
+        for part in parts:
+            if part.name in window.view_layer.objects:
+                part.select_set(True, view_layer=window.view_layer)
+
+
 # --- Process lifecycle, cancellation and cleanup ---
 
 def launch_job(cfg, single, window, values=None):
@@ -1294,6 +1305,7 @@ def video_tick():
                 raise RuntimeError(job['live_error'])
             if job.get('keep') and job.get('received'):
                 scene, ob = finish_live(job, destination(job), None, True)
+                separate_inks(job, scene, ob, None)
                 _status = 'Kept %d samples' % job['received']
                 notify_result(job, _status, ob)
                 return None
@@ -1344,6 +1356,7 @@ def video_tick():
             except Exception as exc:
                 _status += ' · Could not add audio. ' + str(exc)[:180]
         _status += ' · ' + ob.name + auto_summary(ob)
+        separate_inks(job, scene, ob, window)
         notify_result(job, 'Drawing ready · 100%', ob)
         if ref_note:
             _status += ' | ' + ref_note
@@ -1698,22 +1711,90 @@ def validate_pair(a, b):
     return w, h, fps, n
 
 
-def preview_pair(a, b, spec):
+def run_probe(folder, request, timeout):
     """Use a private scene outside the artist's session. No AI or network access."""
+    (folder / 'request.json').write_text(json.dumps(request), encoding='utf8')
+    args = [bpy.app.binary_path, '--background', '--factory-startup', '--disable-autoexec',
+            '--offline-mode', '-t', '3', '--python-exit-code', '1', '--python',
+            str(Path(__file__).with_name('probe.py')), '--', str(folder)]
+    subprocess.run(args, check=True, timeout=timeout, stdout=subprocess.DEVNULL,
+                   creationflags=getattr(subprocess, 'CREATE_NO_WINDOW', 0))
+    return json.loads((folder / 'result.json').read_text('utf8'))
+
+
+def preview_pair(a, b, spec):
     with tempfile.TemporaryDirectory(prefix='psl_pair_') as tmp:
         folder = Path(tmp)
-        request = dict(paths=[a, b], spec=spec)
-        (folder / 'request.json').write_text(json.dumps(request), encoding='utf8')
-        args = [bpy.app.binary_path, '--background', '--factory-startup', '--disable-autoexec',
-                '--offline-mode', '-t', '3', '--python-exit-code', '1', '--python',
-                str(Path(__file__).with_name('probe.py')), '--', tmp]
-        subprocess.run(args, check=True, timeout=30, stdout=subprocess.DEVNULL,
-                       creationflags=getattr(subprocess, 'CREATE_NO_WINDOW', 0))
-        result = json.loads((folder / 'result.json').read_text('utf8'))
+        result = run_probe(folder, dict(paths=[a, b], spec=spec), 30)
         if _school_icons is not None and not bpy.app.background:
             for j in (0, 1):
                 set_thumbnail(j, *read_pixels(str(folder / f"{j}_{result['frame']}.png"), 256))
         return result
+
+
+class PSL_InkColor(bpy.types.PropertyGroup):
+    name: StringProperty(name="Name", description="Name of the layer or object. Colors with the same name are joined")
+    keep: BoolProperty(name="Convert", default=True, description="Convert the lines drawn in this color")
+    color: FloatVectorProperty(name="Color", subtype='COLOR_GAMMA', size=3, min=0., max=1.,
+                               description="Color of the material for these lines")
+    share: FloatProperty()
+    ways: StringProperty()
+
+
+def update_colors(self, context):
+    """Look for the line colors only when the artist asks to separate them."""
+    if self.separate == 'OFF' or len(self.inks) or not self.first:
+        return
+    self.ink_error = ''
+    try:
+        context.window.cursor_set('WAIT')
+        find_colors(self)
+    except Exception as exc:
+        self.ink_error = str(exc)[:120]
+    finally:
+        context.window.cursor_set('DEFAULT')
+
+
+def find_colors(op):
+    spec = movie_info(op.first)
+    with tempfile.TemporaryDirectory(prefix='psl_inks_') as tmp:
+        found = run_probe(Path(tmp), dict(paths=[op.first], spec=spec, range=(1, spec[3])), 120)
+    if not found:
+        raise ValueError("No line colors found. Use a line drawing on light paper")
+    op.inks.clear()
+    used = {}
+    for ink in found:
+        name = pigment_name(ink['color'])
+        used[name] = used.get(name, 0) + 1
+        item = op.inks.add()
+        item.name = name if used[name] == 1 else f"{name} {used[name]}"
+        item.color, item.share, item.ways = ink['color'], ink['share'], json.dumps(ink['ways'])
+
+
+def draw_colors(layout, op):
+    box = layout.box()
+    row = box.row(align=True)
+    row.label(text="Separate by Color")
+    row.prop(op, 'separate', expand=True)
+    if op.separate == 'OFF':
+        return
+    if op.ink_error:
+        box.label(text=op.ink_error, icon='ERROR')
+        return
+    # Two columns keep the confirm button on screen when there are many colors.
+    grid = box.column_flow(columns=2 if len(op.inks) > 4 else 1)
+    for item in op.inks:
+        row = grid.row(align=True)
+        row.prop(item, 'keep', text="")
+        sub = row.row(align=True)
+        sub.active = item.keep
+        swatch = sub.row(align=True)
+        swatch.ui_units_x = 2.5
+        swatch.prop(item, 'color', text="")
+        sub.prop(item, 'name', text="")
+        share = sub.row()
+        share.ui_units_x = 2.5
+        share.label(text=f"{max(1, round(item.share * 100))}%")
 
 
 class PSL_OT_pass_settings(bpy.types.Operator):
@@ -1738,6 +1819,12 @@ class PSL_OT_pass_settings(bpy.types.Operator):
     output: EnumProperty(name="Output", items=[('BOTH', "Both", "Lines above Fills"),
                          ('LINES', "Lines Only", "Trace only the ink"),
                          ('FILLS', "Fills Only", "Use Precision Fills only")], options={'SKIP_SAVE'})
+    inks: CollectionProperty(type=PSL_InkColor, options={'SKIP_SAVE'})
+    ink_error: StringProperty(options={'HIDDEN', 'SKIP_SAVE'})
+    separate: EnumProperty(name="Separate by Color", options={'SKIP_SAVE'}, update=update_colors,
+                           items=[('OFF', "Off", "Keep all the lines together"),
+                                  ('LAYERS', "Layers", "One drawing with a layer and a single material for each line color"),
+                                  ('OBJECTS', "Objects", "A separate drawing object with a single material for each line color")])
 
     def invoke(self, context, event):
         if not prepare_import(self, context):
@@ -1795,6 +1882,9 @@ class PSL_OT_pass_settings(bpy.types.Operator):
             layout.prop(self, 'output', expand=True)
         layout.label(text=self.info, icon='CHECKMARK')
         # Keep the dialog short. Blender hides the confirm button when a dialog is taller than the window.
+        lines_only = self.standalone and self.output == 'LINES'
+        if lines_only:
+            draw_colors(layout, self)
         box = layout.box()
         box.row(align=True).prop(self, 'level', expand=True)
         row = box.row()
@@ -1803,7 +1893,7 @@ class PSL_OT_pass_settings(bpy.types.Operator):
         if self.output != 'LINES':
             row.prop(self, 'pigments')
         row = box.row()
-        if self.output != 'FILLS':
+        if self.output != 'FILLS' and not (lines_only and self.separate != 'OFF'):
             row.prop(self, 'clean_edges')
         draw_fit(row, self, context)
         still = is_still(self.first)
@@ -1845,6 +1935,16 @@ class PSL_OT_pass_settings(bpy.types.Operator):
                           video_mode='INK', color_mode='LINES', weight=self.thickness, clean_edges=self.clean_edges,
                           flat_limit=self.pigments, layer_mode='SIMPLE', material_mode='PALETTE',
                           sample_only=self.single, fit_camera=self.fit_camera)
+            if self.separate != 'OFF':
+                if not self.standalone or self.output != 'LINES':
+                    raise ValueError("Separate by Color needs one line drawing video")
+                if not self.inks:
+                    find_colors(self)
+                inks = [dict(name=k.name.strip() or f"Color {i + 1}", keep=k.keep, color=list(k.color), ways=json.loads(k.ways))
+                        for i, k in enumerate(self.inks)]
+                if not any(k['keep'] for k in inks):
+                    raise ValueError("Choose at least one color")
+                values.update(polarity='DARK', clean_edges=False, inks=inks, ink_objects=self.separate == 'OBJECTS')
             if is_still(a):
                 still_passes(context, a, b, values, self.output, self.fit_camera)
                 return {'FINISHED'}
@@ -1859,6 +1959,28 @@ class PSL_OT_pass_settings(bpy.types.Operator):
         except Exception as exc:
             self.report({'ERROR'}, str(exc)[:240])
             return {'CANCELLED'}
+
+
+class PSL_OT_import_lines(bpy.types.Operator):
+    bl_idname = "psl.import_lines"
+    bl_label = "Choose Line Drawing Video"
+    bl_description = "Choose a line drawing video and review the settings. Its colors can go to separate layers or objects"
+    bl_options = {'INTERNAL'}
+    filepath: StringProperty(subtype='FILE_PATH', options={'HIDDEN', 'SKIP_SAVE'})
+    filter_glob: StringProperty(default=_VIDEO_GLOB, options={'HIDDEN'})
+
+    def invoke(self, context, event):
+        if not prepare_import(self, context):
+            return {'CANCELLED'}
+        context.window_manager.fileselect_add(self)
+        return {'RUNNING_MODAL'}
+
+    def execute(self, context):
+        path = bpy.path.abspath(self.filepath)
+        if not Path(path).is_file():
+            self.report({'ERROR'}, "Choose a video file")
+            return {'CANCELLED'}
+        return bpy.ops.psl.pass_settings('INVOKE_DEFAULT', first=path, standalone=True, output='LINES')
 
 
 class PSL_OT_second_pass(bpy.types.Operator):
@@ -2084,6 +2206,8 @@ class PSL_MT_import_media(bpy.types.Menu):
         for kind, name, icon in [('IMAGE', 'Image…', 'IMAGE_DATA'), ('VIDEO', 'Video…', 'FILE_MOVIE'),
                                ('SEQUENCE', 'Image Sequence…', 'RENDER_ANIMATION')]:
             layout.operator('psl.import_' + kind.lower(), text=name, icon=icon)
+        layout.separator()
+        layout.operator('psl.import_lines', text="Lines Only…", icon='GREASEPENCIL')
 
 
 def import_menu(self, context):
@@ -2571,8 +2695,8 @@ class PSL_AddonPreferences(bpy.types.AddonPreferences):
             paragraph(col, description)
 
 
-classes = (PSL_AddonPreferences, PSL_Settings, PSL_OT_style, PSL_OT_import_media, PSL_OT_import_image, PSL_OT_import_video, PSL_OT_import_sequence,
-           PSL_OT_pass_settings, PSL_OT_second_pass, PSL_OT_drop_choices, PSL_OT_drop_media, PSL_FH_viewport_media, PSL_MT_import_media, PSL_OT_convert_strip, PSL_OT_edit_strip,
+classes = (PSL_AddonPreferences, PSL_InkColor, PSL_Settings, PSL_OT_style, PSL_OT_import_media, PSL_OT_import_image, PSL_OT_import_video, PSL_OT_import_sequence,
+           PSL_OT_pass_settings, PSL_OT_import_lines, PSL_OT_second_pass, PSL_OT_drop_choices, PSL_OT_drop_media, PSL_FH_viewport_media, PSL_MT_import_media, PSL_OT_convert_strip, PSL_OT_edit_strip,
            PSL_OT_back_strip, PSL_OT_reset_strip, PSL_PT_strip, PSL_OT_reset, PSL_OT_review,
            PSL_OT_cancel_video, PSL_OT_open_result, PSL_OT_link_audio, PSL_OT_result_action, PSL_OT_fit_camera)
 

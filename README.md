@@ -21,7 +21,7 @@ It also works with color animation:
 
 ## Download and install
 
-1. Open [**Releases**](https://github.com/PepeSchoolLand/video-to-grease-pencil/releases/latest) and download `Pepe-School-Land_Video_to_Grease_Pencil_0_5_15_beta.zip`. Do not unzip it.
+1. Open [**Releases**](https://github.com/PepeSchoolLand/video-to-grease-pencil/releases/latest) and download `Pepe-School-Land_Video_to_Grease_Pencil_0_5_16_beta.zip`. Do not unzip it.
 2. In Blender, open **Edit > Preferences > Add-ons > Install from Disk** and select the ZIP.
 
 Do not use the green **Code > Download ZIP** button to install. That is the source code, not the add-on.
@@ -40,7 +40,7 @@ In Object Mode, drag a video into the 3D Viewport and choose what it contains:
 
 | Option | Use it for |
 |---|---|
-| **Lines Only** | Pencil tests and line art on white |
+| **Lines Only** | Pencil tests and line art on white. It can also give [each line color its own layer or object](docs/manual.md#one-color-per-character) |
 | **Fills Only** | A flat color pass without outlines |
 | **Lines & Fills** | Finished flat-color animation with dark outlines |
 

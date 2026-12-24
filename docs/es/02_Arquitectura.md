@@ -6,7 +6,7 @@
 |---|---|---|
 | __init__.py | Registro, propiedades, UI, selección, imágenes, trabajo asíncrono y escena | register, PSL_Settings, MediaImport.execute, begin_job, video_tick |
 | media.py | Carga de píxeles, metadatos, secuencias y adaptación VSE | read_pixels, movie_info, sequence_files, strip_key |
-| probe.py | Muestreo de los dos vídeos para asignar pases en el diálogo | probe, request.json |
+| probe.py | Muestreo de los dos vídeos para asignar pases y búsqueda de los colores de línea de un vídeo | probe, find_colors, request.json |
 | worker.py | Coordinación, tiempos, decodificación, caché y proceso de trazado | convert, pipeline, serve, classify_hold |
 | stream.py | Traducción entre marcas y arrays NPZ para transferencia | publish, unpack |
 | tracing.py | Tinta, contornos, modos combinados y limpieza | trace_frame, sample_frame, trace, painted_frame |
@@ -31,7 +31,7 @@
 | pending.npz → N.npz | Publicación por sustitución atómica. Cabecera JSON en meta, número de marcas de tinta en n. Primero líneas, luego rellenos. El receptor debe esperar el siguiente índice. |
 | properties.json, done.json, error.json | Propiedades del objeto en vivo, resumen o error. Consultar también worker.log cuando exista. No copiar rutas privadas en informes públicos. |
 
-`stream.publish` aplana longitudes, puntos, anchuras y colores. Los indicadores están ordenados como solid, exact, detail, presencia de tint, paint, hole y presencia de alpha. Los vectores opcionales se concatenan únicamente para las marcas que los tienen. Mantener el orden y `allow_pickle=False`. Probar envío, recepción, escritura GP e importación sin streaming si se añade un atributo.
+`stream.publish` aplana longitudes, puntos, anchuras y colores. Los indicadores están ordenados como solid, exact, detail, presencia de tint, paint, hole y presencia de alpha. Los vectores opcionales se concatenan únicamente para las marcas que los tienen. Al separar por color, `inks` lleva el índice de tinta de cada marca. Mantener el orden y `allow_pickle=False`. Probar envío, recepción, escritura GP e importación sin streaming si se añade un atributo.
 
 ## Tiempo, memoria y determinismo
 

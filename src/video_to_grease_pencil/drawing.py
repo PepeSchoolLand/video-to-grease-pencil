@@ -81,6 +81,17 @@ def material(data, color, fill, cfg, tag=None):
     style.mode = 'LINE'
 
 
+def ink_material(data, name, color):
+    """One material draws both the lines and the solid marks of an ink."""
+    mat = bpy.data.materials.new(name)
+    data.materials.append(mat)
+    bpy.data.materials.create_gpencil_data(mat)
+    style = mat.grease_pencil
+    style.show_stroke = style.show_fill = True
+    style.color = style.fill_color = mat.diffuse_color = linear(color) + (1.,)
+    style.mode = 'LINE'
+
+
 def limited_slots(data, banks, items, fill, cfg):
     # Keep one stable set of slots across all frames of this drawing.
     bank = banks[int(fill)]
@@ -192,6 +203,45 @@ def group_curves(lines, fills, cfg, swatches):
     return groups
 
 
+def group_inks(lines, fills, inks):
+    """Collect the marks of each named ink. Inks that share a name share a layer."""
+    groups = {}
+    for marks, closed in ((fills, True), (lines, False)):
+        for s in marks:
+            s['_closed'] = closed
+            s['label'] = inks[s['ink']]['name']
+            groups.setdefault(s['label'], []).append(s)
+    return groups
+
+
+def split_objects(ob, scene):
+    """Move every layer to an object of its own, with its own single material."""
+    names = [layer.name for layer in ob.data.layers]
+    parts = [ob]
+    for _ in names[1:]:
+        other = ob.copy()
+        other.data = ob.data.copy()
+        for collection in ob.users_collection or (scene.collection,):
+            collection.objects.link(other)
+        parts.append(other)
+    for part, name in zip(parts, names):
+        data = part.data
+        for layer in [x for x in data.layers if x.name != name]:
+            data.layers.remove(layer)
+        mat = next(m for m in data.materials if m.get('PSL Ink') == name)
+        curves = 0
+        for frame in data.layers[0].frames:
+            index = frame.drawing.attributes.get('material_index')
+            if index and len(index.data):
+                curves += len(index.data)
+                index.data.foreach_set('value', np.zeros(len(index.data), np.int32))
+        data.materials.clear()
+        data.materials.append(mat)
+        part.name = data.name = name
+        part['Strokes'], part['Fills'] = curves, 0
+    return parts
+
+
 def arrange(data, layers):
     if not layers:
         return
@@ -212,7 +262,8 @@ def arrange(data, layers):
 
 def put_frame_mixed(d, strokes):
     closed = np.array([s['_closed'] for s in strokes], dtype=np.bool_)
-    if closed.any():
+    # An ink material can also fill, so open strokes must say they do not.
+    if closed.any() or 'ink' in strokes[0]:
         for name in ('cyclic', 'hide_stroke'):
             d.attributes.new(name, 'BOOLEAN', 'CURVE').data.foreach_set('value', closed)
         d.attributes.new('fill_opacity', 'FLOAT', 'CURVE').data.foreach_set('value', closed.astype(np.float32))
@@ -289,6 +340,10 @@ class Book:
 
     def activate(self):
         arrange(self.data, self.layers)
+        for ink in reversed(getattr(self.cfg, 'inks', None) or ()):
+            if ink['name'] in self.layers:
+                self.data.layers.move_top(self.layers[ink['name']])
+                self.data.layers.active = self.layers[ink['name']]
         slot = self.first_line if self.first_line is not None else self.first_fill
         if slot is not None:
             self.ob.active_material_index = slot
@@ -330,15 +385,29 @@ class Book:
             s['slot'], i = cache[key]
             s['index'] = i
 
+    def assign_inks(self, marks):
+        for s in marks:
+            ink = self.cfg.inks[s['ink']]
+            name = ink['name']
+            if name not in self.pigments:
+                self.pigments[name] = len(self.data.materials)
+                ink_material(self.data, name, ink['color'])
+                self.data.materials[-1]['PSL Ink'] = name
+            s['slot'] = self.pigments[name]
+
     def write(self, number, lines, fills):
-        self.assign(lines, False)
-        self.assign([s for s in fills if s.get('paint')], True, True)
-        self.assign([s for s in fills if not s.get('paint')], True)
+        inks = getattr(self.cfg, 'inks', None)
+        if inks:
+            self.assign_inks(lines + fills)
+        else:
+            self.assign(lines, False)
+            self.assign([s for s in fills if s.get('paint')], True, True)
+            self.assign([s for s in fills if not s.get('paint')], True)
         if lines and self.first_line is None:
             self.first_line = lines[0]['slot']
         if fills and self.first_fill is None:
             self.first_fill = fills[0]['slot']
-        groups = group_curves(lines, fills, self.cfg, self.swatches)
+        groups = group_inks(lines, fills, inks) if inks else group_curves(lines, fills, self.cfg, self.swatches)
         self.current_groups = groups
         for key in groups:
             if key not in self.layers:

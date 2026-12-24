@@ -2079,7 +2079,11 @@ def clean_ink_edges(lines, paper):
 def sample_frame(rgb, alpha, cfg):
     try:
         (paper, lines, _, fills, _), note = trace_frame(rgb, alpha, cfg)
-        if cfg.color_mode == 'LINES' and getattr(cfg, 'clean_edges', False):
+        inks = getattr(cfg, 'inks', None)
+        if inks:
+            lines, fills = split_inks(rgb, lines, fills, inks)
+            lines, fills = ([m for m in marks if inks[m['ink']]['keep']] for marks in (lines, fills))
+        elif cfg.color_mode == 'LINES' and getattr(cfg, 'clean_edges', False):
             clean_ink_edges(lines, paper)
         return lines, fills, note
     except ValueError as exc:
@@ -2088,6 +2092,182 @@ def sample_frame(rgb, alpha, cfg):
         if str(exc).startswith('Too much ink'):
             raise ValueError('Too much ink coverage. Choose Auto or Outlines, or raise Threshold.') from exc
         raise
+
+# --- Line drawings with one ink per character ---
+
+def ink_density(u):
+    """Return how much each pixel darkens the paper around it, per channel."""
+    u = u.astype(np.float32)
+    paper = u
+    # Close dark marks up to twelve pixels wide. A gray backdrop stays as paper.
+    for pick in (np.maximum, np.minimum):
+        for axis in (0, 1):
+            for step in (1, 2, 3):
+                pads = [(0, 0)] * 3
+                pads[axis] = (step, step)
+                t = np.pad(paper, pads, mode='edge')
+                lo, hi = (t[:-2 * step], t[2 * step:]) if axis == 0 else (t[:, :-2 * step], t[:, 2 * step:])
+                paper = pick(paper, pick(lo, hi))
+    # Paper is never this dark or saturated: it is the middle of a solid ink mark.
+    paper = np.where(paper.min(2, keepdims=True) < .3, 1, paper)
+    return np.clip(1 - u / np.maximum(paper, .02), 0, 1)
+
+
+def find_inks(frames, limit=8):
+    """List the ink colors of a line drawing, most used first.
+
+    A faint or antialiased line is the same ink mixed with paper. Only the
+    direction away from paper identifies it, so all its shades fall together.
+    """
+    points, colors = [], []
+    for u in frames:
+        v = ink_density(u)
+        amount = np.linalg.norm(v, axis=2)
+        keep = amount > .45
+        points.append(v[keep])
+        colors.append(u[keep])
+    v, c = np.concatenate(points), np.concatenate(colors)
+    if not len(v):
+        return []
+    amount = np.linalg.norm(v, axis=1)
+    way = v / amount[:, None]
+    weight = amount ** 2
+    total = weight.sum()
+    cell = np.rint(way * 12).astype(int) @ (1, 13, 169)
+    inks = []
+    left = weight.copy()
+    while len(inks) < limit:
+        best = np.bincount(cell, left).argmax()
+        pick = (cell == best) & (left > 0)
+        if left[pick].sum() < .002 * total:
+            break
+        axis = (way[pick] * left[pick, None]).sum(0)
+        for _ in range(4):
+            axis /= np.linalg.norm(axis)
+            near = (way @ axis > .970) & (left > 0)
+            axis = (way[near] * left[near, None]).sum(0)
+        axis /= np.linalg.norm(axis)
+        near = (way @ axis > .955) & (left > 0)
+        share = left[near].sum() / total
+        left[near] = 0
+        strong = near & (amount >= np.percentile(amount[near], 80))
+        if share > .008:
+            color = np.median(c[strong], axis=0)
+            one = dict(way=axis, amount=float(np.median(amount[strong])))
+            # The same ink reads differently over white and over a gray backdrop.
+            same = next((k for k in inks if np.linalg.norm(k['color'] - color) < .16), None)
+            if same:
+                same['ways'].append(one)
+                same['share'] += float(share)
+            else:
+                inks.append(dict(color=color, ways=[one], share=float(share)))
+    return sorted(inks, key=lambda k: -k['share'])
+
+
+def smooth_run(a, size):
+    total = np.pad(np.cumsum(np.pad(a, ((size, size), (0, 0)), mode='edge'), axis=0), ((1, 0), (0, 0)))
+    return total[2 * size + 1:] - total[:-2 * size - 1]
+
+
+def split_inks(u, lines, fills, inks):
+    """Cut traced marks where the ink changes and tag every piece with its ink."""
+    v = ink_density(u)
+    page = np.clip(1 - u, 0, 1)
+    ways = np.array([way['way'] for k in inks for way in k['ways']])
+    full = np.array([way['amount'] for k in inks for way in k['ways']])
+    owner = np.array([g for g, k in enumerate(inks) for _ in k['ways']])
+    h, w = u.shape[:2]
+
+    def read(p):
+        x, y = np.rint(p[:, 0]).astype(int), np.rint(p[:, 1]).astype(int)
+        # The strongest neighbor is the center of the line.
+        best = np.zeros((len(p), 3))
+        top = np.full(len(p), -1.)
+        for j in (0, -1, 1):
+            for i in (0, -1, 1):
+                q = v[(y + j).clip(0, h - 1), (x + i).clip(0, w - 1)]
+                s = np.linalg.norm(q, axis=1)
+                use = s > top + (.02 if i or j else 0)
+                best[use], top[use] = q[use], s[use]
+        # Wide solid marks look like paper to the local estimate.
+        flat = top < .12
+        best[flat] = page[y.clip(0, h - 1), x.clip(0, w - 1)][flat]
+        return best
+    out = []
+    for mark in lines:
+        p = mark['p']
+        q = read(p)
+        amount = np.linalg.norm(q, axis=1)
+        step = np.r_[0, np.hypot(*np.diff(p, axis=0).T)]
+        along = np.cumsum(step)
+        score = smooth_run(q, 2) @ ways.T
+        way = score.argmax(1)
+        label = owner[way]
+        cuts = np.r_[0, np.flatnonzero(np.diff(label)) + 1, len(p)]
+        width = np.broadcast_to(mark['width'], len(p))
+        runs = [[a, b, label[a]] for a, b in zip(cuts[:-1], cuts[1:])]
+        # A crossing or a noisy end is not a change of ink.
+        while len(runs) > 1:
+            size = [along[b - 1] - along[a] + 1 for a, b, _ in runs]
+            i = int(np.argmin(size))
+            if size[i] > max(7., 3.5 * width.mean()):
+                break
+            a, b, _ = runs[i]
+            sides = [j for j in (i - 1, i + 1) if 0 <= j < len(runs)]
+            j = max(sides, key=lambda j: size[j])
+            runs[j][0], runs[j][1] = min(runs[j][0], a), max(runs[j][1], b)
+            del runs[i]
+            k = 0
+            while k + 1 < len(runs):
+                if runs[k][2] == runs[k + 1][2]:
+                    runs[k][1] = runs.pop(k + 1)[1]
+                else:
+                    k += 1
+        for a, b, g in runs:
+            if len(runs) > 1:
+                b = min(len(p), b + 1)
+            if b - a < 2:
+                continue
+            m = {k: x for k, x in mark.items() if k not in ('tint', 'alpha')}
+            m.update(p=p[a:b], width=width[a:b].copy(), color=np.asarray(inks[g]['color']), ink=int(g),
+                     alpha=np.clip(amount[a:b] / full[way[a:b]], .08, 1).astype(np.float32))
+            out.append(m)
+    spots = []
+    for mark in fills:
+        q = read(mark['p']).mean(0)
+        way = page[tuple(np.rint(mark['p'].mean(0)).astype(int).clip(0, (w - 1, h - 1))[::-1])]
+        g = int(owner[(ways @ (way if np.linalg.norm(way) > .3 else q)).argmax()])
+        spots.append(dict(mark, color=np.asarray(inks[g]['color']), ink=g))
+    settle_specks(out, inks, u.shape)
+    return out, spots
+
+
+def settle_specks(marks, inks, shape):
+    """Give a stray speck the ink it touches when nothing of its own ink is around."""
+    h, w = shape[:2]
+    size = [float(np.hypot(*np.diff(m['p'], axis=0).T).sum()) for m in marks]
+    small = [m for m, n in zip(marks, size) if n < 14]
+    if not small:
+        return
+    near, far = [], []
+    for g in range(len(inks)):
+        seen = np.zeros((h, w), np.uint8)
+        for m, n in zip(marks, size):
+            if n >= 14 and m['ink'] == g:
+                x, y = np.rint(m['p']).astype(int).T
+                seen[y.clip(0, h - 1), x.clip(0, w - 1)] = 1
+        near.append(grow(seen, 4, True))
+        far.append(grow(near[-1], 8, True))
+    for m in small:
+        x, y = np.rint(m['p']).astype(int).T
+        x, y = x.clip(0, w - 1), y.clip(0, h - 1)
+        if far[m['ink']][y, x].any():
+            continue
+        touch = [float(seen[y, x].mean()) for seen in near]
+        g = int(np.argmax(touch))
+        if touch[g] > .3:
+            m.update(ink=g, color=np.asarray(inks[g]['color']))
+
 
 # --- Flat color artwork: classify the surface before tracing the ink ---
 

@@ -193,6 +193,45 @@ for fit in (False,True):
     assert ob.matrix_world.is_identity and 'Fitted Camera' not in ob
     s.camera=None
 print('FIT ok',flush=True)
+# Each ink gets one material. Faint, crossed and antialiased lines stay with their own ink.
+cfg.video_in,cfg.video_out,cfg.video_step=1,0,1
+def separate(output,live,**change):
+    before=set(s.objects)
+    cfg.live_preview=live
+    op=b.ops.psl.pass_settings
+    if change:
+        op=lambda **k:b.ops.psl.pass_settings(inks=[dict(name=change.get(n['name'],n['name']),keep=n['name']!='Red',color=n['color'],share=n['share'],ways=n['ways']) for n in found],**k)
+    assert op(first=path('inks.mp4'),standalone=True,output='LINES',separate=output)=={'FINISHED'}
+    return [o for o in s.objects if o not in before]
+import tempfile
+info=ad.movie_info(path('inks.mp4'))
+with tempfile.TemporaryDirectory() as tmp:
+    found=ad.run_probe(Path(tmp),dict(paths=[path('inks.mp4')],spec=info,range=(1,info[3])),120)
+for k in found:k.update(name=ad.pigment_name(k['color']),ways=json.dumps(k['ways']))
+assert {k['name'] for k in found}=={'Blue','Black','Red'} and len(found)==3,found
+for live in (True,False):
+    ob,=separate('LAYERS',live)
+    assert {l.name for l in ob.data.layers}=={'Blue','Black','Red'} and len(ob.data.materials)==3
+    for layer in ob.data.layers:
+        used=set()
+        for f in layer.frames:
+            index=f.drawing.attributes.get('material_index')
+            if index:used|={x.value for x in index.data}
+        assert [ob.data.materials[i].name.split('.')[0] for i in used]==[layer.name],(layer.name,used)
+    parts=separate('OBJECTS',live,Blue='Hero',Black='Rival')
+    assert {o.name.split('.')[0] for o in parts}=={'Hero','Rival'} and all(len(o.data.materials)==len(o.data.layers)==1 for o in parts)
+    # The circle and the square are complete in their own drawing, also where they cross.
+    for o in parts:
+        q=np.concatenate([np.array([p.position for c in f.drawing.strokes for p in c.points]) for f in o.data.layers[0].frames if len(f.drawing.strokes)])
+        assert np.ptp(q[:,0])>2 and np.ptp(q[:,2])>2,o.name
+    both,=separate('LAYERS',live,Blue='Pair',Black='Pair')
+    assert [l.name for l in both.data.layers]==['Pair'] and len(both.data.materials)==1
+# A solid mark wider than any line keeps its own color. A gray backdrop still counts as paper.
+page=np.full((80,80,3),.47)
+page[20:60,20:60]=(.05,.05,.9)
+near=ad.tracing.ink_density(page)
+assert near[40,40,0]>.9 and near[40,40,2]<.2 and near[5,5].max()<.01
+print('INKS ok',flush=True)
 ad.unregister()
 print('PASS',b.app.version_string,flush=True)
 

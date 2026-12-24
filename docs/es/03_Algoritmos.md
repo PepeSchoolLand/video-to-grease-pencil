@@ -27,6 +27,17 @@ Auto empieza con el umbral configurado y puede reintentar con 0,30, 0,40, 0,52, 
 
 **Clean White Edges** actúa en la ruta de líneas de sample_frame si se solicita. Necesita papel claro y color por punto. Desde 0.5.15 separa la tinta del papel: en puntos de menos de 2,4 píxeles de grosor calcula cuánto papel hay mezclado, asigna el color de la tinta y convierte esa parte en transparencia, así que sobre blanco se ve igual. La referencia es el cuarto más intenso del propio trazo, o la tinta más fuerte de la página con el mismo tono si el trazo es fino y pálido. No toca otros tonos, trazos anchos ni trazos con alfa ya asignado. El control de regresión incluye una punta neutra, otra de color, un pelo pálido completo y una línea ancha gris.
 
+## Separar por color
+
+Solo para dibujos de línea sobre papel claro. Una línea suave es tinta mezclada con papel, así que lo que identifica la tinta es la dirección en que se aleja del papel, no su color final.
+
+1. `ink_density` estima el papel local con un cierre de unos doce píxeles y devuelve `1 - color / papel`.
+2. `find_inks` agrupa esas direcciones en seis fotogramas repartidos por el vídeo. Una misma tinta puede tener varias direcciones (`ways`) si aparece sobre fondos distintos.
+3. `split_inks` etiqueta cada punto, corta los trazos donde cambia la tinta y absorbe los tramos cortos. La intensidad pasa a opacidad. `settle_specks` devuelve las motas sueltas a la tinta que tocan.
+4. `Book.assign_inks` crea un material por nombre, con trazo y relleno. Las tintas con el mismo nombre comparten capa y material. `split_objects` reparte las capas en objetos al terminar la conversión.
+
+En los cruces solo se ve la tinta de encima, por lo que la de debajo puede quedar cortada. No distingue personajes dibujados con el mismo color.
+
 ## Vídeo conjunto
 
 `FLAT` llama a `flat_frame`. `PLUS` llama a `painted_frame`. En Plus se compone la transparencia sobre blanco, se estiman etiquetas y color con `split_flat_ink`, y `sealed_paint` reconstruye pintura en torno a las marcas oscuras. El borde dominante puede aportar una base de color para evitar costuras. Se genera una señal monocroma de tinta que vuelve a trace con ajustes específicos. Los rayados densos tienen tratamiento alternativo. Comprobar la reconstrucción bajo el rayado y la anchura de las líneas por separado.

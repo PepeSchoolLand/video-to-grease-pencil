@@ -24,6 +24,8 @@ def publish(folder, index, header, lines, fills):
                        widths=np.concatenate([_widths(m) for m in marks]),
                        colors=np.array([m['color'] for m in marks]),
                        flags=np.array([[bool(m.get(k)) for k in ('solid', 'exact', 'detail')] + ['tint' in m, bool(m.get('paint')), bool(m.get('hole')), 'alpha' in m] for m in marks]))
+        if any('ink' in m for m in marks):
+            payload['inks'] = np.array([m['ink'] for m in marks], dtype=np.int64)
         if any('alpha' in m for m in marks):
             payload['alpha'] = np.concatenate([m['alpha'] for m in marks if 'alpha' in m])
         if any('tint' in m for m in marks):
@@ -42,6 +44,7 @@ def unpack(path):
         p, w = data['points'], data['widths']
         t = data.get('tints')
         opacity = data.get('alpha')
+        inks = data.get('inks')
         i = j = k = 0
         marks = []
         for size, c, flags in zip(data['length'], data['colors'], data['flags']):
@@ -54,6 +57,8 @@ def unpack(path):
             if flags[3]:
                 m['tint'] = t[j:j + size]
                 j += size
+            if inks is not None:
+                m['ink'] = int(inks[len(marks)])
             marks.append(m)
             i += size
         return h, marks[:n], marks[n:]

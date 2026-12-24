@@ -1,4 +1,4 @@
-# Pepe-School-Land Video to Grease Pencil 0.5.15 beta
+# Pepe-School-Land Video to Grease Pencil 0.5.16 beta
 
 **[⬇ Download the latest version](https://github.com/PepeSchoolLand/video-to-grease-pencil/releases/latest)**
 
@@ -94,6 +94,33 @@ Audio and camera reference use the line video, or the color video for Fills Only
 
 Both clips use **Lines & Fills**. Lines Only rejects this pencil test with "Too much ink coverage" because the gray hill covers a large area. Use Lines & Fills when a pencil test has gray or painted areas.
 
+### One color per character
+
+![One video with two characters becomes a blue drawing and a black drawing](images/separate-by-color.gif)
+
+Animators often draw each character in a different color. **Separate by Color** finds those line colors in a single video and gives each one its own layer or its own object, so you can hide, edit, move or recolor one character without touching the others. In this example, the red note was left out.
+
+1. Drag the video into the 3D Viewport and choose **Lines Only**, or use **File > Import > Pepe-School-Land Video to Grease Pencil > Lines Only**.
+2. In **Separate by Color**, choose **Layers** for one drawing with a layer per character, or **Objects** for one object per character. The add-on looks for the line colors used along the video and lists them.
+3. Name each character. Uncheck the colors you do not need, such as timing notes or the camera frame.
+4. Press **Convert to Grease Pencil**.
+
+![Lines Only settings with Separate by Color set to Layers and three colors listed](images/separate-by-color-options.png)
+
+| Separate by Color | Result |
+|---|---|
+| **Off** (default) | All the lines stay together in one drawing |
+| **Layers** | One drawing with a layer for each color. Best when the characters move together or you want to animate them in one object |
+| **Objects** | One drawing object for each color. Best when you want to place or move each character on its own |
+
+Every character gets **a single material**. Light strokes keep their softness as opacity, so you can recolor a character by changing one material. Two colors with the same name are joined. Click a color to change it before converting.
+
+Keep in mind:
+
+- It is only for line drawings on light paper. Do not use it for videos with color fills.
+- It cannot tell apart characters drawn in the same color. If one character mixes two colors, give both colors the same name to join them.
+- Where two lines cross, the one below can have a small gap, and a few short marks can end up with the wrong character.
+
 ### Edit the result
 
 These examples use a drawing made from [two videos](#separate-passes).
@@ -128,10 +155,10 @@ If the camera is animated, the drawing is fitted at its start frame and does not
 Convert images, image sequences and videos into editable Grease Pencil strokes and fills in the current scene. Videos and sequences create animated drawings.
 
 - **3D Viewport** - Choose Pepe-School-Land Convert to Grease Pencil. For one video, choose Lines Only (ink), Fills Only (Precision Fills), or Lines & Fills (Flat Colors Plus). Two videos open Separate Passes directly.
-- **File > Import** — Choose Pepe-School-Land Video to Grease Pencil, then Image, Video or Image Sequence.
+- **File > Import** — Choose Pepe-School-Land Video to Grease Pencil, then Image, Video, Image Sequence or Lines Only.
 - **Video Editor** — Right-click a strip to convert it, or press N and open PSL Grease Pencil for settings.
 
-![Import menu with Image, Video and Image Sequence](images/import-menu.png)
+![Import menu with Image, Video, Image Sequence and Lines Only](images/import-menu.png)
 
 ## Compatibility
 
@@ -151,7 +178,7 @@ For videos and image sequences, open Advanced Settings > Performance. Automatic 
 
 ## Install
 
-Open Edit → Preferences → Add-ons → Install from Disk, select Pepe-School-Land_Video_to_Grease_Pencil_0_5_15_beta.zip and allow Blender to replace the previous version. Keep the ZIP intact.
+Open Edit → Preferences → Add-ons → Install from Disk, select Pepe-School-Land_Video_to_Grease_Pencil_0_5_16_beta.zip and allow Blender to replace the previous version. Keep the ZIP intact.
 
 ## Draw Mode and crossings
 
