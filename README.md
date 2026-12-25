@@ -40,7 +40,7 @@ In Object Mode, drag a video into the 3D Viewport and choose what it contains:
 
 | Option | Use it for |
 |---|---|
-| **Lines Only** | Pencil tests and line art on white. It can also give [each line color its own layer or object](docs/manual.md#one-color-per-character) |
+| **Lines Only** | Pencil tests and line art on white. It can also give [each line color its own layer or object](docs/manual.md#grease-pencil-layers-or-objects-by-color) |
 | **Fills Only** | A flat color pass without outlines |
 | **Lines & Fills** | Finished flat-color animation with dark outlines |
 
@@ -64,9 +64,9 @@ You can also use **File > Import > Pepe-School-Land Video to Grease Pencil**, or
 
 *Princess Mononoke fan art animation by **@tuatsss** — see [Credits](#credits).*
 
-## One color per character
+## Grease Pencil layers or objects by color
 
-If a line drawing uses a different color for each character, **Lines Only** can send each one to its own layer or object. If a character shows up as two colors, you can join them before converting. See [the manual](docs/manual.md#one-color-per-character).
+If a line drawing uses a different color for each character, **Lines Only** can send each one to its own layer or object. If a character shows up as two colors, you can join them before converting. See [the manual](docs/manual.md#grease-pencil-layers-or-objects-by-color).
 
 ![A line video of a blue parrot and a red pirate becomes two separate drawings](docs/images/pirate-by-color.gif)
 

@@ -92,7 +92,9 @@ Audio and camera reference use the line video, or the color video for Fills Only
 
 Both clips use **Lines & Fills**. Lines Only rejects this pencil test with "Too much ink coverage" because the gray hill covers a large area. Use Lines & Fills when a pencil test has gray or painted areas.
 
-### One color per character
+<a id="one-color-per-character"></a>
+
+### Grease Pencil layers or objects by color
 
 ![A line video of a blue parrot and a red pirate becomes two separate drawings](images/pirate-by-color.gif)
 
