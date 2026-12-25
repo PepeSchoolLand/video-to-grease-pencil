@@ -21,7 +21,7 @@ It also works with color animation:
 
 ## Download and install
 
-1. Open [**Releases**](https://github.com/PepeSchoolLand/video-to-grease-pencil/releases/latest) and download `Pepe-School-Land_Video_to_Grease_Pencil_0_5_18_beta.zip`. Do not unzip it.
+1. Open [**Releases**](https://github.com/PepeSchoolLand/video-to-grease-pencil/releases/latest) and download `Pepe-School-Land_Video_to_Grease_Pencil_0_5_19_beta.zip`. Do not unzip it.
 2. In Blender, open **Edit > Preferences > Add-ons > Install from Disk** and select the ZIP.
 
 Do not use the green **Code > Download ZIP** button to install. That is the source code, not the add-on.

@@ -21,7 +21,7 @@ from .tracing import trace_frame
 
 SCHOOL_NAME = "Pepe-School-Land"
 ADDON_NAME = SCHOOL_NAME + " Video to Grease Pencil"
-VERSION = "0.5.18-beta"
+VERSION = "0.5.19-beta"
 VERSION_LABEL = VERSION.replace("-", " ")
 SIDEBAR = "PSL Grease Pencil"
 CONVERT_LABEL = SCHOOL_NAME + " · Convert to Grease Pencil"
@@ -2406,9 +2406,9 @@ def progress_header(self, context):
     j = _job
     # Reserve only the left margin, keeping Blender's status widgets intact.
     width = context.region.width / max(1., 20 * context.preferences.system.ui_scale)
-    compact = width < 47
-    meter_width = min(15., max(5., width - 12.)) if compact else 15.
-    group_width = meter_width + (10.5 if compact else 22.)
+    compact = width < 28
+    meter_width = min(7.4, max(5., width - 12.)) if compact else 7.4
+    group_width = meter_width + (8.7 if compact else 11.4)
     layout = self.layout.row(align=True)
     margin = (width - group_width) / 2 - .4
     if margin > 0:
@@ -2417,21 +2417,27 @@ def progress_header(self, context):
         lead.label(text="")
     row = layout.row(align=True)
     if not compact:
-        title = row.row(align=True)
-        title.ui_units_x = 7
-        title.label(text="Grease Pencil", **school_icon())
+        icon = row.row(align=True)
+        icon.ui_units_x = 1.2
+        icon.label(text="", **school_icon())
     meter = row.row(align=True)
     meter.ui_units_x = meter_width
     label = '%d%%' % j['percent']
-    if meter_width >= 10:
+    if meter_width >= 7.4:
         label = j['phase'] + '  ' + label
     meter.progress(factor=j['progress'], type='BAR', text=label)
-    details = row.row(align=True)
-    details.ui_units_x = 9 if compact else 10
-    details.label(text=(j['count'] + '   ' + j['eta']).strip())
+    # Cancel stays attached to the bar.
     cancel = row.row(align=True)
-    cancel.ui_units_x = 1.5 if compact else 5
+    cancel.ui_units_x = 1.5 if compact else 3.3
     cancel.operator('psl.cancel_video', text='' if compact else 'Cancel', icon='CANCEL')
+    gap = row.row(align=True)
+    gap.ui_units_x = .3
+    gap.label(text="")
+    details = row.row(align=True)
+    details.ui_units_x = 6.6
+    text = (j['count'].replace(' ', '') + '  ' + j['eta']).strip()
+    # Long clips keep the full time and drop the last word.
+    details.label(text=text.removesuffix(' left') if len(text) > 20 else text)
 
 
 def strip_progress_header(self, context):
