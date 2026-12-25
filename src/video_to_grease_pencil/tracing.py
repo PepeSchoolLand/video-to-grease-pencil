@@ -185,7 +185,9 @@ def separate(rgb, alpha, cfg):
         signal = np.mean(diff, axis=2) * (1 if cfg.polarity == 'DARK' else -1)
     surface = None
     paint = []
-    if cfg.video_mode in {'AUTO', 'INK'} and (cfg.fills or cfg.color_mode != 'AUTO') and cfg.polarity != 'LIGHT':
+    # Separate by Color only reads line drawings. Thick saturated lines are not paint there.
+    if (cfg.video_mode in {'AUTO', 'INK'} and (cfg.fills or cfg.color_mode != 'AUTO') and cfg.polarity != 'LIGHT'
+            and not getattr(cfg, 'inks', None)):
         signal, paint, surface = separate_paint(rgb, paper, signal, cfg)
     mask = signal > cfg.threshold
     count = int(mask.sum())
@@ -1342,6 +1344,9 @@ def separate_paint(rgb, paper, signal, cfg):
         return signal, [], None
     chroma = np.ptp(rgb, axis=2)
     core = grow(chroma > .32, 1, False)
+    if cfg.color_mode == 'LINES':
+        # A thick colored line is still a line. Only wider areas count as paint.
+        core &= grow(grow(chroma > .32, 5, False), 6, True)
     if core.sum() < 100:
         return signal, [], None
     flat = grow(core, 1, True) & (chroma > .25)

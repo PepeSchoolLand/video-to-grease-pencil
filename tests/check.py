@@ -241,6 +241,14 @@ page=np.full((80,80,3),.47)
 page[20:60,20:60]=(.05,.05,.9)
 near=ad.tracing.ink_density(page)
 assert near[40,40,0]>.9 and near[40,40,2]<.2 and near[5,5].max()<.01
+# A thick saturated line is ink, not a painted area.
+yy,xx=np.mgrid[:200,:200]
+page=np.ones((200,200,3),np.float32)
+page[abs(np.hypot(xx-100,yy-100)-60)<3.6]=(1,.06,0)
+class Lines:color_mode='LINES'
+tone=np.mean(1-page,axis=2)
+kept,paint,surface=ad.tracing.separate_paint(page,np.ones(3,np.float32),tone,Lines)
+assert kept is tone and not paint and surface is None
 print('INKS ok',flush=True)
 ad.unregister()
 print('PASS',b.app.version_string,flush=True)

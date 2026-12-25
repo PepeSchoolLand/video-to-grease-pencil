@@ -1,4 +1,4 @@
-# Pepe-School-Land Video to Grease Pencil 0.5.17 beta
+# Pepe-School-Land Video to Grease Pencil 0.5.18 beta
 
 **[⬇ Download the latest version](https://github.com/PepeSchoolLand/video-to-grease-pencil/releases/latest)**
 
@@ -108,7 +108,7 @@ Animators often draw each character in a different color. **Separate by Color** 
 4. If one character shows up as two colors, [join them](#join-colors).
 5. Press **Convert to Grease Pencil**.
 
-![Lines Only settings with Separate by Color set to Layers and three colors listed](images/separate-by-color-options.png)
+![Lines Only settings with Separate by Color set to Layers and four colors listed](images/separate-by-color-options.png)
 
 | Separate by Color | Result |
 |---|---|
@@ -118,13 +118,14 @@ Animators often draw each character in a different color. **Separate by Color** 
 
 #### Join colors
 
-Sometimes one character shows up as two colors. In the pirate video, a few darker lines of the parrot are listed as **Blue 2**.
+Sometimes one character shows up as two colors. In the pirate video, a few darker lines are listed as **Red 2** and **Blue 2**.
 
-![The menu of Blue 2 lists Red and Blue. After choosing Blue, only two colors remain and Blue 2 appears as joined](images/join-colors.png)
+![The menu of Blue 2 lists the other colors. After joining Blue 2 with Blue and Red 2 with Red, only two colors remain](images/join-colors.png)
 
 1. Press the link button at the end of the row you want to join, here **Blue 2**.
 2. In **Join With**, choose the color that should absorb it, here **Blue**. Both rows become one and their percentages are added.
-3. To undo it, click the joined color below the row.
+3. Do the same with **Red 2** and **Red**.
+4. To undo it, click the joined color below the row.
 
 You can join as many colors as you need. They are converted as one ink, with the name and color of the row you chose, so lines are not cut where the shade changes.
 
@@ -195,7 +196,7 @@ For videos and image sequences, open Advanced Settings > Performance. Automatic 
 
 ## Install
 
-Open Edit → Preferences → Add-ons → Install from Disk, select Pepe-School-Land_Video_to_Grease_Pencil_0_5_17_beta.zip and allow Blender to replace the previous version. Keep the ZIP intact.
+Open Edit → Preferences → Add-ons → Install from Disk, select Pepe-School-Land_Video_to_Grease_Pencil_0_5_18_beta.zip and allow Blender to replace the previous version. Keep the ZIP intact.
 
 ## Draw Mode and crossings
 
