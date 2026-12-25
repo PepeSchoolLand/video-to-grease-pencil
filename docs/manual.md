@@ -1,4 +1,4 @@
-# Pepe-School-Land Video to Grease Pencil 0.5.16 beta
+# Pepe-School-Land Video to Grease Pencil 0.5.17 beta
 
 **[⬇ Download the latest version](https://github.com/PepeSchoolLand/video-to-grease-pencil/releases/latest)**
 
@@ -96,14 +96,17 @@ Both clips use **Lines & Fills**. Lines Only rejects this pencil test with "Too 
 
 ### One color per character
 
-![One video with two characters becomes a blue drawing and a black drawing](images/separate-by-color.gif)
+![A line video of a blue parrot and a red pirate becomes two separate drawings](images/pirate-by-color.gif)
 
-Animators often draw each character in a different color. **Separate by Color** finds those line colors in a single video and gives each one its own layer or its own object, so you can hide, edit, move or recolor one character without touching the others. In this example, the red note was left out.
+*Pirate and parrot animation by **Sergi Miranda** — see [Credits](#credits).*
+
+Animators often draw each character in a different color. **Separate by Color** finds those line colors in a single video and gives each one its own layer or its own object, so you can hide, edit, move or recolor one character without touching the others. In this example, the parrot is blue and the pirate is red, and each one became its own object.
 
 1. Drag the video into the 3D Viewport and choose **Lines Only**, or use **File > Import > Pepe-School-Land Video to Grease Pencil > Lines Only**.
 2. In **Separate by Color**, choose **Layers** for one drawing with a layer per character, or **Objects** for one object per character. The add-on looks for the line colors used along the video and lists them.
 3. Name each character. Uncheck the colors you do not need, such as timing notes or the camera frame.
-4. Press **Convert to Grease Pencil**.
+4. If one character shows up as two colors, [join them](#join-colors).
+5. Press **Convert to Grease Pencil**.
 
 ![Lines Only settings with Separate by Color set to Layers and three colors listed](images/separate-by-color-options.png)
 
@@ -113,12 +116,26 @@ Animators often draw each character in a different color. **Separate by Color** 
 | **Layers** | One drawing with a layer for each color. Best when the characters move together or you want to animate them in one object |
 | **Objects** | One drawing object for each color. Best when you want to place or move each character on its own |
 
-Every character gets **a single material**. Light strokes keep their softness as opacity, so you can recolor a character by changing one material. Two colors with the same name are joined. Click a color to change it before converting.
+#### Join colors
+
+Sometimes one character shows up as two colors. In the pirate video, a few darker lines of the parrot are listed as **Blue 2**.
+
+![The menu of Blue 2 lists Red and Blue. After choosing Blue, only two colors remain and Blue 2 appears as joined](images/join-colors.png)
+
+1. Press the link button at the end of the row you want to join, here **Blue 2**.
+2. In **Join With**, choose the color that should absorb it, here **Blue**. Both rows become one and their percentages are added.
+3. To undo it, click the joined color below the row.
+
+You can join as many colors as you need. They are converted as one ink, with the name and color of the row you chose, so lines are not cut where the shade changes.
+
+#### Materials and limits
+
+Every character gets **a single material**. Light strokes keep their softness as opacity, so you can recolor a character by changing one material. Click a color to change it before converting.
 
 Keep in mind:
 
 - It is only for line drawings on light paper. Do not use it for videos with color fills.
-- It cannot tell apart characters drawn in the same color. If one character mixes two colors, give both colors the same name to join them.
+- It cannot tell apart characters drawn in the same color. If one character mixes two colors, join them in the list.
 - Where two lines cross, the one below can have a small gap, and a few short marks can end up with the wrong character.
 
 ### Edit the result
@@ -178,7 +195,7 @@ For videos and image sequences, open Advanced Settings > Performance. Automatic 
 
 ## Install
 
-Open Edit → Preferences → Add-ons → Install from Disk, select Pepe-School-Land_Video_to_Grease_Pencil_0_5_16_beta.zip and allow Blender to replace the previous version. Keep the ZIP intact.
+Open Edit → Preferences → Add-ons → Install from Disk, select Pepe-School-Land_Video_to_Grease_Pencil_0_5_17_beta.zip and allow Blender to replace the previous version. Keep the ZIP intact.
 
 ## Draw Mode and crossings
 
@@ -310,5 +327,6 @@ Choose Color Detection > Flat Colors Plus for painted animation with dark ink. I
 
 - **Wolfwalkers** (2020): pencil test from the film by Cartoon Saloon, directed by Tomm Moore and Ross Stewart.
 - **Princess Mononoke fan art**: animation by **@tuatsss**, based on the film by Studio Ghibli.
+- **Pirate and parrot**: animation by **Sergi Miranda**.
 
 The footage belongs to its respective owners. It is shown only to demonstrate the conversion, is not included in the add-on and is not covered by its GPL license.

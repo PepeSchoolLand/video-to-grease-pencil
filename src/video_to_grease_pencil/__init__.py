@@ -21,7 +21,7 @@ from .tracing import trace_frame
 
 SCHOOL_NAME = "Pepe-School-Land"
 ADDON_NAME = SCHOOL_NAME + " Video to Grease Pencil"
-VERSION = "0.5.16-beta"
+VERSION = "0.5.17-beta"
 VERSION_LABEL = VERSION.replace("-", " ")
 SIDEBAR = "PSL Grease Pencil"
 CONVERT_LABEL = SCHOOL_NAME + " · Convert to Grease Pencil"
@@ -1739,6 +1739,44 @@ class PSL_InkColor(bpy.types.PropertyGroup):
                                description="Color of the material for these lines")
     share: FloatProperty()
     ways: StringProperty()
+    join: IntProperty(default=-1)
+
+
+_join_items = {}
+
+
+def join_property(i):
+    """Menu that joins the ink in row i with another one of the list."""
+    def items(self, context):
+        found = [('NONE', "Keep Separate", "Convert this color on its own", 0)]
+        if i < len(self.inks):
+            found += [(str(x), k.name or f"Color {x + 1}", "Join with this color. Its name and color are kept", x + 1)
+                      for x, k in enumerate(self.inks) if x != i and (k.join < 0 or x == self.inks[i].join)]
+        # Blender does not keep the strings of a dynamic menu alive.
+        _join_items[i] = found
+        return found
+
+    def get(self):
+        return self.inks[i].join + 1 if i < len(self.inks) else 0
+
+    def set(self, value):
+        if i >= len(self.inks):
+            return
+        self.inks[i].join = value - 1
+        if value:
+            for k in self.inks:
+                if k.join == i:
+                    k.join = value - 1
+
+    return EnumProperty(name="Join With", description="Join this color with another one of the list",
+                        items=items, get=get, set=set, options={'SKIP_SAVE'})
+
+
+def joined_inks(inks):
+    """Describe the inks to convert. Joined colors become a single ink."""
+    return [dict(name=k.name.strip() or f"Color {i + 1}", keep=k.keep, color=list(k.color),
+                 ways=[way for x, other in enumerate(inks) if x == i or other.join == i for way in json.loads(other.ways)])
+            for i, k in enumerate(inks) if k.join < 0]
 
 
 def update_colors(self, context):
@@ -1782,9 +1820,13 @@ def draw_colors(layout, op):
         box.label(text=op.ink_error, icon='ERROR')
         return
     # Two columns keep the confirm button on screen when there are many colors.
-    grid = box.column_flow(columns=2 if len(op.inks) > 4 else 1)
-    for item in op.inks:
-        row = grid.row(align=True)
+    shown = [i for i, k in enumerate(op.inks) if k.join < 0]
+    grid = box.column_flow(columns=2 if len(shown) > 4 else 1)
+    for i in shown:
+        item = op.inks[i]
+        others = [x for x, k in enumerate(op.inks) if k.join == i]
+        cell = grid.column(align=True)
+        row = cell.row(align=True)
         row.prop(item, 'keep', text="")
         sub = row.row(align=True)
         sub.active = item.keep
@@ -1794,7 +1836,15 @@ def draw_colors(layout, op):
         sub.prop(item, 'name', text="")
         share = sub.row()
         share.ui_units_x = 2.5
-        share.label(text=f"{max(1, round(item.share * 100))}%")
+        total = item.share + sum(op.inks[x].share for x in others)
+        share.label(text=f"{max(1, round(total * 100))}%")
+        if len(shown) > 1:
+            row.prop(op, f'join_{i}', text="", icon='LINKED', icon_only=True)
+        if others:
+            row = cell.row(align=True)
+            row.label(text="Joined:")
+            for x in others:
+                row.prop_enum(op, f'join_{x}', 'NONE', text=op.inks[x].name, icon='X')
 
 
 class PSL_OT_pass_settings(bpy.types.Operator):
@@ -1820,6 +1870,15 @@ class PSL_OT_pass_settings(bpy.types.Operator):
                          ('LINES', "Lines Only", "Trace only the ink"),
                          ('FILLS', "Fills Only", "Use Precision Fills only")], options={'SKIP_SAVE'})
     inks: CollectionProperty(type=PSL_InkColor, options={'SKIP_SAVE'})
+    # One menu per row, for the eight colors the detection can list.
+    join_0: join_property(0)
+    join_1: join_property(1)
+    join_2: join_property(2)
+    join_3: join_property(3)
+    join_4: join_property(4)
+    join_5: join_property(5)
+    join_6: join_property(6)
+    join_7: join_property(7)
     ink_error: StringProperty(options={'HIDDEN', 'SKIP_SAVE'})
     separate: EnumProperty(name="Separate by Color", options={'SKIP_SAVE'}, update=update_colors,
                            items=[('OFF', "Off", "Keep all the lines together"),
@@ -1940,8 +1999,7 @@ class PSL_OT_pass_settings(bpy.types.Operator):
                     raise ValueError("Separate by Color needs one line drawing video")
                 if not self.inks:
                     find_colors(self)
-                inks = [dict(name=k.name.strip() or f"Color {i + 1}", keep=k.keep, color=list(k.color), ways=json.loads(k.ways))
-                        for i, k in enumerate(self.inks)]
+                inks = joined_inks(self.inks)
                 if not any(k['keep'] for k in inks):
                     raise ValueError("Choose at least one color")
                 values.update(polarity='DARK', clean_edges=False, inks=inks, ink_objects=self.separate == 'OBJECTS')

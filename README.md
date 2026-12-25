@@ -21,7 +21,7 @@ It also works with color animation:
 
 ## Download and install
 
-1. Open [**Releases**](https://github.com/PepeSchoolLand/video-to-grease-pencil/releases/latest) and download `Pepe-School-Land_Video_to_Grease_Pencil_0_5_16_beta.zip`. Do not unzip it.
+1. Open [**Releases**](https://github.com/PepeSchoolLand/video-to-grease-pencil/releases/latest) and download `Pepe-School-Land_Video_to_Grease_Pencil_0_5_17_beta.zip`. Do not unzip it.
 2. In Blender, open **Edit > Preferences > Add-ons > Install from Disk** and select the ZIP.
 
 Do not use the green **Code > Download ZIP** button to install. That is the source code, not the add-on.
@@ -63,6 +63,14 @@ You can also use **File > Import > Pepe-School-Land Video to Grease Pencil**, or
 ![Enlarged areas of a conversion: light bits around a small buckle, gaps where fine lines meet, and patches of a similar color](docs/images/color-gaps.png)
 
 *Princess Mononoke fan art animation by **@tuatsss** — see [Credits](#credits).*
+
+## One color per character
+
+If a line drawing uses a different color for each character, **Lines Only** can send each one to its own layer or object. If a character shows up as two colors, you can join them before converting. See [the manual](docs/manual.md#one-color-per-character).
+
+![A line video of a blue parrot and a red pirate becomes two separate drawings](docs/images/pirate-by-color.gif)
+
+*Pirate and parrot animation by **Sergi Miranda** — see [Credits](#credits).*
 
 ## Edit the result
 
@@ -117,6 +125,7 @@ Both need Python 3.11 or later. Tests run in a temporary Blender profile. Design
 
 - **Wolfwalkers** (2020): pencil test from the film by Cartoon Saloon, directed by Tomm Moore and Ross Stewart.
 - **Princess Mononoke fan art**: animation by **@tuatsss**, based on the film by Studio Ghibli.
+- **Pirate and parrot**: animation by **Sergi Miranda**.
 
 The footage belongs to its respective owners. It is shown only to demonstrate the conversion, is not included in the add-on and is not covered by its GPL license.
 

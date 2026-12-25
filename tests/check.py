@@ -200,7 +200,7 @@ def separate(output,live,**change):
     cfg.live_preview=live
     op=b.ops.psl.pass_settings
     if change:
-        op=lambda **k:b.ops.psl.pass_settings(inks=[dict(name=change.get(n['name'],n['name']),keep=n['name']!='Red',color=n['color'],share=n['share'],ways=n['ways']) for n in found],**k)
+        op=lambda **k:b.ops.psl.pass_settings(inks=[dict(name=change.get(n['name'],n['name']),keep=n['name']!='Red',color=n['color'],share=n['share'],ways=n['ways'],join=-1) for n in found],**k)
     assert op(first=path('inks.mp4'),standalone=True,output='LINES',separate=output)=={'FINISHED'}
     return [o for o in s.objects if o not in before]
 import tempfile
@@ -226,6 +226,16 @@ for live in (True,False):
         assert np.ptp(q[:,0])>2 and np.ptp(q[:,2])>2,o.name
     both,=separate('LAYERS',live,Blue='Pair',Black='Pair')
     assert [l.name for l in both.data.layers]==['Pair'] and len(both.data.materials)==1
+# Joined rows become one ink with the name and color of the chosen row.
+class Row:
+    def __init__(self,name,ways,join=-1):self.name,self.keep,self.color,self.ways,self.join=name,True,(0,0,1),json.dumps(ways),join
+assert [(k['name'],k['ways']) for k in ad.joined_inks([Row('Red',[1]),Row('Blue',[2]),Row('Blue 2',[3],1)])]==[('Red',[1]),('Blue',[2,3])]
+rows=[dict(name=n['name'],keep=True,color=n['color'],share=n['share'],ways=n['ways'],join=-1) for n in found]
+rows[2]['join']=0
+s.psl_auto.live_preview=False
+before=set(s.objects)
+assert b.ops.psl.pass_settings(first=path('inks.mp4'),standalone=True,output='LINES',separate='OBJECTS',inks=rows)=={'FINISHED'}
+assert {o.name.split('.')[0] for o in s.objects if o not in before}=={rows[0]['name'],rows[1]['name']}
 # A solid mark wider than any line keeps its own color. A gray backdrop still counts as paper.
 page=np.full((80,80,3),.47)
 page[20:60,20:60]=(.05,.05,.9)
