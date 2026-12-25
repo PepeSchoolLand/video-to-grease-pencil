@@ -8,8 +8,6 @@ Convert local images, image sequences and videos to editable Grease Pencil drawi
 
 ![A playing video is dragged into Blender, becomes a Grease Pencil drawing and is sculpted](images/video-to-drawing.gif)
 
-A normal video file plays, is dragged into the camera view and becomes an editable drawing. The Grab brush then reshapes the ears and the snout. The player and the dragged thumbnail are illustrated. The menus, conversion and result are recorded in Blender.
-
 *Pencil test from the film **Wolfwalkers** (Cartoon Saloon, 2020) — see [Credits](#credits).*
 
 The same steps with a color animation:
