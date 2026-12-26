@@ -46,7 +46,7 @@ In Object Mode, drag a video into the 3D Viewport and choose what it contains:
 
 ### New line and color separation
 
-Since 0.5.20, **Lines & Fills** uses a new algorithm to separate the lines from the color of a single video. It is much more robust than the previous one, above all in drawings with dark hair or clothes: outlines stay complete, dark shades keep their own color and fewer bits of line end up in the color.
+Since 0.5.20, **Lines & Fills** uses a new algorithm to separate the lines from the color of a single video. It is much more robust than the previous one, above all with dark hair or clothes: outlines stay complete and dark shades keep their color.
 
 It is not perfect. It needs black or very dark lines, and gray pencil sketches still do not separate well. The previous method is still available. See [the manual](docs/manual.md#split-lines-and-color).
 
@@ -64,7 +64,7 @@ Both videos need a white background and the same size, frame rate and length. Se
 
 You can also use **File > Import > Pepe-School-Land Video to Grease Pencil**, or right-click a strip in the Video Editor.
 
-> **Color conversion is not perfect.** It can leave small gaps between colors, patches of a similar color, rough edges or dark shades merged into black, even when you use separate line and color videos. Expect some cleanup. See [Color artifacts](docs/manual.md#color-artifacts) and [Remaining gaps](docs/manual.md#remaining-gaps) with two videos.
+> **Color conversion is not perfect.** Even with two videos, expect some cleanup: small gaps, rough edges, patches of a similar color or dark shades merged into black. See [Color artifacts](docs/manual.md#color-artifacts) and [Remaining gaps](docs/manual.md#remaining-gaps) with two videos.
 
 ![Enlarged areas of a conversion: light bits around a small buckle, gaps where fine lines meet, and patches of a similar color](docs/images/color-gaps.png)
 
@@ -108,7 +108,7 @@ If a line drawing uses a different color for each character, **Lines Only** can 
 
 Use clean digital animation on white or light paper, with dark lines and flat colors. Photographic footage, gradients, heavy texture and difficult scans may need a lot of cleanup. Try **Preview One Frame** before converting a long video.
 
-**High Detail can be slow.** It is the default and gives the finest lines, but long, high-resolution or very detailed videos can take a long time. See [Conversion time](docs/manual.md#conversion-time) for faster options.
+**High Detail can be slow.** It is the default and gives the finest lines. See [Conversion time](docs/manual.md#conversion-time) for faster options.
 
 The add-on traces each frame. It does not create in-betweens.
 

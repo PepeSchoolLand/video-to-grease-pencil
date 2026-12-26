@@ -78,13 +78,12 @@ To reduce them:
 
 #### More details
 
-Drop two matching videos into the 3D Viewport. Choose Pepe-School-Land Convert to Grease Pencil to preview both passes. For two still images choose Convert Separate Passes.
-With one image, choose Convert Separate Passes and select the other file. The second file may be in another folder.
-The preview estimates the order from sampled coverage. Check the thumbnails and swap if needed.
-Use lines on white with white occluders, and flat colors without outlines on white.
-The selected range shares a palette of up to 40 colors by default, learned before tracing.
-A single drawing receives Lines above Fills. The line thickness default here is 1.02. Clean White Edges removes the white specks that can appear on fine lines and at their tips, most visible over dark colors. It gives those points the ink color and turns the paper mixed into them into transparency. Colored lines and wide pale lines are kept. It is on by default. Turn it off to keep the original pale color of fine lines.
-Audio and camera reference use the line video, or the color video for Fills Only.
+- You can also use two still images. Drop them and choose Convert Separate Passes. If you drop only one, select the other file next, even from another folder.
+- The preview guesses which file is which. Check the thumbnails and swap them if needed.
+- Both passes share a palette of up to 40 colors, learned from the selected range.
+- The default line thickness here is 1.02.
+- **Clean White Edges** is on by default. It removes the white specks on fine lines and tips, most visible over dark colors. Colored lines and wide pale lines are kept.
+- Audio and camera reference use the line video, or the color video for Fills Only.
 
 ### Pencil test
 
@@ -102,7 +101,7 @@ Both clips use **Lines & Fills**. Lines Only rejects this pencil test with "Too 
 
 *Pirate and parrot animation by **Sergi Miranda** — see [Credits](#credits).*
 
-Animators often draw each character in a different color. **Separate by Color** finds those line colors in a single video and gives each one its own layer or its own object, so you can hide, edit, move or recolor one character without touching the others. In this example, the parrot is blue and the pirate is red, and each one became its own object.
+Animators often draw each character in a different color. **Separate by Color** finds those colors in a single video and gives each one its own layer or object, so you can edit one character without touching the others. Here, the blue parrot and the red pirate became two objects.
 
 1. Drag the video into the 3D Viewport and choose **Lines Only**, or use **File > Import > Pepe-School-Land Video to Grease Pencil > Lines Only**.
 2. In **Separate by Color**, choose **Layers** for one drawing with a layer per character, or **Objects** for one object per character. The add-on looks for the line colors used along the video and lists them.
@@ -186,15 +185,19 @@ Convert images, image sequences and videos into editable Grease Pencil strokes a
 
 It should also work in **Blender 4.5 LTS, 5.0, 5.1 and 5.2**, but these versions have only had basic automated tests. Versions before 4.5 are not supported.
 
-Use the same ZIP in Blender 4.5 LTS and Blender 5.0–5.3. The extension selects the available Grease Pencil data collection and strip timing properties automatically. In Blender 4.5 the Video Editor uses the active scene. In newer versions the workspace may have a separate editing scene. The extension uses the Python interpreter bundled with the running Blender.
+The same ZIP works in all of them. In Blender 4.5 the Video Editor uses the active scene. In newer versions it may have its own editing scene.
 
 ## First frame
 
-With Live Preview enabled, the coordinator traces the first frame directly and publishes it before starting parallel work. The bar shows Tracing first frame with elapsed time, then Batch processing for parallel work. Later frames are delivered in order as soon as possible. Serial jobs use Tracing frames. Disable Live Preview to process in parallel from the start.
+With Live Preview on, the first frame is traced and shown before the rest. The bar says Tracing first frame and then Batch processing, or Tracing frames in Serial. Turn off Live Preview to work in parallel from the start.
 
 ## Performance
 
-For videos and image sequences, open Advanced Settings > Performance. Automatic uses up to four tracing processes based on clip length, CPU count and available memory on Windows. Set Processing to Parallel to choose 2–6 workers (0 is automatic). Serial uses a single tracer. More workers require more RAM. Single previews stay serial. Frame Cache reuses up to 12 identical decoded drawings within a job. Holds, layer and palette assignment and delivery remain in timeline order. The coordinator decodes frames separately from the tracing processes.
+For videos and image sequences, open Advanced Settings > Performance.
+
+- **Processing:** Automatic uses up to four processes, depending on the clip, the CPU and the free memory. Parallel lets you choose 2–6 workers (0 is automatic). Serial uses one.
+- More workers need more RAM.
+- **Frame Cache** reuses up to 12 identical drawings within a conversion.
 
 ## Install
 
@@ -202,43 +205,65 @@ Open Edit → Preferences → Add-ons → Install from Disk, select Pepe-School-
 
 ## Draw Mode and crossings
 
-File import, viewport drop and Sequencer conversion switch the active Grease Pencil object from Draw Mode to Object Mode before importing. Other editing modes are left alone.
+If a Grease Pencil object is in Draw Mode, the add-on switches it to Object Mode before importing. Other editing modes are left alone.
 
-High Detail includes crossing reconstruction under Separate Fine Lines. It compares direction, width and color near intersections and requires visible ink between the two sides. With Per-Point Color and Clean Junctions enabled it also adjusts local ink color to limit excessive darkening at overlaps. Fully hidden lines are not reconstructed.
+With High Detail, Separate Fine Lines also rebuilds the lines where they cross. It needs visible ink on both sides, so fully hidden lines are not rebuilt. Per-Point Color and Clean Junctions keep overlaps from getting too dark.
 
 ## Import and drop
 
-File > Import offers Import Image, Import Video and Import Image Sequence. In Object Mode, drop one video, one image or several images from a folder onto the 3D Viewport. Choose Pepe-School-Land Convert to Grease Pencil, select a conversion mode, review the settings and confirm. Multiple images are sorted numerically. A single numbered image stays a still. To expand its series, use Import Image Sequence. The Video Sequencer keeps its own import and conversion controls.
+In Object Mode, drop one video, one image or several images onto the 3D Viewport. Choose Pepe-School-Land Convert to Grease Pencil, pick a mode, check the settings and confirm.
+
+- Several images are sorted by number.
+- A single numbered image stays a still. To load its whole series, use Import Image Sequence.
+- The Video Editor has its own controls.
 
 ## Camera background
 
-Live Preview updates the drawing without a floating thumbnail. The original video is attached to the active camera when conversion finishes if enabled. Use as Camera Background is enabled by default for full video conversions. Disable it before converting to skip the reference. If the scene has no camera, the drawing is still created. Adjust its opacity in Camera Data Properties > Background Images. The camera reference is excluded from final renders. Use a front-facing camera and matching frame rates.
+When a full video conversion finishes, the original video is added as a background of the active camera. Turn off **Use as Camera Background** before converting to skip it.
+
+- Change its opacity in Camera Data Properties > Background Images.
+- It does not appear in final renders.
+- Use a front-facing camera and matching frame rates.
+- Without a camera, the drawing is still created.
 
 ## Separate Fine Lines
 
-Keep High Detail or enable Advanced Settings > Detection > Separate Fine Lines for narrow strokes on light paper. This mode costs extra processing time. Dense or oversized frames use the standard tracer.
+Keep High Detail or enable Advanced Settings > Detection > Separate Fine Lines for narrow strokes on light paper. It separates strokes that are very close together, and takes more time. Dense or oversized frames use the standard tracer.
 
 ## Color Detection
 
-Choose Auto or Ink. Automatic keeps ink and paint. Lines Only excludes detected paint. Fills Only keeps flat color without the ink. Outlines ignores this option.
+Choose Auto or Ink first. Outlines ignores this option.
 
-On new imports, open Color Fills and choose the matching Fill # material in Material Properties. Change its Fill color to recolor all drawings using that material. The material is shared within the converted object. Distinct objects of a similar color may use the same material. Ink Details retains compact dark marks. Background can contain gray washes.
+- **Automatic** keeps ink and paint.
+- **Lines Only** leaves out the paint.
+- **Fills Only** keeps the flat color without the ink.
 
-Best for broad, saturated shapes on light paper. Rings support inner cutouts. Adjacent colors without a dividing line, pastel colors, very narrow patches and gradients may require cleanup. Reimport older conversions to use the new materials.
+To recolor, open Color Fills, choose the matching Fill # material in Material Properties and change its Fill color. All the drawings that use it change, including other objects of a similar color that share the material. Ink Details holds small dark marks, and Background can hold gray washes.
+
+It works best with broad, saturated shapes on light paper. Pastel colors, gradients, very narrow patches and colors that touch without a line may need cleanup. Import older conversions again to use the new materials.
 
 ## Digital animation
 
-Auto with Fine Line and Clean Junctions refines narrow strokes on white backgrounds, removes redundant points using shape, pressure and color limits, and recovers uniform saturated fills. Ink retains the previous tracing behavior.
+With Auto, Fine Line and Clean Junctions refine thin strokes on white, remove points that are not needed and recover flat saturated fills.
 
-For videos and image sequences, Advanced Settings → Hold Drawings controls exposure. Auto holds exact repeats and also tolerates small compression changes in white-background video. Exact Only protects subtle motion. Image sequences always require matching pixels and alpha for automatic holds. Off writes every sampled drawing. Timing, audio, source indices and strip boundaries stay unchanged. Exact Repeats and Compression Holds are recorded on the drawing.
+**Hold Drawings**, in Advanced Settings, controls repeated drawings in videos and image sequences:
+
+- **Auto** holds exact repeats. In videos on white, it also ignores small compression changes.
+- **Exact Only** protects subtle motion.
+- **Off** writes every drawing.
+
+Image sequences only hold identical images. Timing and audio do not change.
 
 ## Auto method
 
-Auto is the default for new settings, including still images. Existing explicit Ink and Outlines selections and saved presets keep their methods. Select Auto or reset settings to switch.
+Auto is the default for new settings. Older settings and saved presets keep their own method.
 
-Auto first tries Ink with your settings. When the ink coverage or complexity limits are exceeded, it retries with progressively higher thresholds up to 0.90. If those attempts fail it traces Outlines. These changes apply to the current frame only. Outline frames use a single ink color without fills. An unrecoverable dense frame is marked blank so later frames can still be processed. An entirely empty conversion or a file decoding failure can still stop the job.
+1. Auto tries Ink with your settings.
+2. If a frame has too much ink, it tries again with higher thresholds, up to 0.90.
+3. If that fails, it traces Outlines, with one ink color and no fills.
+4. If the frame is still too dense, it is left blank and the conversion goes on.
 
-The Video Editor shows Auto Adjustments on the resulting drawing. In Object Properties → Custom Properties, Auto Adjustments lists affected timeline frames and the chosen threshold, Outlines or a blank fallback. Adjusted Samples counts processed samples, including repeated frames.
+This is decided frame by frame. To see which frames changed, look at Auto Adjustments in Object Properties > Custom Properties. Adjusted Samples counts them, including repeated frames.
 
 ## Detail and presets
 
@@ -258,35 +283,51 @@ You can cancel a conversion and keep the frames that are already done.
 
 ### Presets
 
-High Detail is the default for new scenes and Reset All Settings. Balanced retains the 1600 px limit. Draft uses a 960 px cap, 8 px minimum and simplified details. High Detail uses a 2560 px cap, 2 px minimum and lighter smoothing. Max Side limits analysis resolution and does not upscale small sources. High Detail can recover noise as well as fine strokes. Test one frame first.
+| Detail | Max Side | Smallest mark | Use it for |
+|---|---|---|---|
+| **Draft** | 960 px | 8 px | Quick tests, with simplified details |
+| **Balanced** | 1600 px | 5 px | A balance of speed and detail |
+| **High Detail** (default) | 2560 px | 2 px | The finest lines. It can also pick up noise |
 
-The three Detail buttons reset tracing parameters and preserve method, line thickness, source and timing. Manual edits to tracing settings show Custom. Restore reapplies the last built-in level. Reset All Settings also resets timing and preview preferences.
+Max Side limits the size used for tracing. Small videos are not enlarged.
 
-Advanced Settings groups Detection, Stroke, Color & Fills, Follow Frame and My Presets. Save as Preset stores a named style in psl_grease_pencil_presets.json in the Blender configuration folder. Click its name to load it or X to delete after confirmation. A style includes method and thickness but excludes files, audio, timing and preview options. All methods are available for image, video and sequence import.
+- The Detail buttons change only the tracing settings. If you edit one by hand, the level shows Custom. **Restore** goes back to the last level.
+- **Reset All Settings** also resets timing and preview options.
+- **Save as Preset**, in My Presets, stores your own style. Click its name to load it or X to delete it. It keeps the method and thickness, but not files, audio, timing or preview options.
 
 ## Video Editor
 
 ![The Video Editor with the PSL Grease Pencil sidebar open](images/video-editor.png)
 
 1. Select the picture strip of a video, a still image or an image sequence.
-2. Open the sidebar with N and choose PSL Grease Pencil. Use Ink for line art or Outlines for shaded footage. Fine Line is enabled by default in Ink mode. Existing saved settings take precedence. Reset Settings restores all conversion defaults.
-3. Choose Custom in Range to set From and To relative to the visible strip. From 1 and To 0 cover the whole strip. Draw Every 2 frames draws every other frame. For stills, Animate Stroke by Stroke distributes the drawing over the selected range.
-4. Right-click the strip and choose Pepe-School-Land · Convert to Grease Pencil or use the conversion button in the sidebar. Preview Frame creates a separate single-frame drawing.
-5. Click Edit Drawing to inspect the result in the 3D View. In Object Mode, choose Back to Video Editor in the 3D View header to return.
+2. Press N and open PSL Grease Pencil. Use Ink for line art or Outlines for shaded footage.
+3. To convert only a part, set Range to Custom and choose From and To. From 1 and To 0 cover the whole strip. Draw Every 2 frames draws every other frame.
+4. Right-click the strip and choose Pepe-School-Land · Convert to Grease Pencil, or use the button in the sidebar. Preview Frame converts a single frame.
+5. Click Edit Drawing to see the result in the 3D View. In Object Mode, Back to Video Editor returns.
 
-Each run adds a Grease Pencil object to the active 3D scene, even if the Video Editor uses a separate sequence scene. The object uses the timeline frame numbers of the selected range. A blank key ends the exposure at the right handle. The Video Editor keeps its strips and sound intact. Open the 3D View to see the drawing. The Video Editor preview still displays the original edit.
+For stills, Animate Stroke by Stroke spreads the drawing over the selected range. Reset Settings restores the defaults.
 
-The converter reads source media in strip order, including trims. Use top-level strips without retiming keys. Strip transforms, crops, effects and transitions are not baked into the drawing. Only the first video stream is supported. If the two scenes use different frame rates, matching frame numbers may play at different speeds.
+Each conversion adds a new object to the active 3D scene, at the same timeline frames as the strip. Your strips and sound do not change, and the Video Editor preview still shows the original edit.
+
+Limits:
+
+- Trims are respected. Transforms, crops, effects and transitions are not.
+- Use top-level strips without retiming keys.
+- Only the first video stream is read.
+- If the editing scene and the 3D scene have different frame rates, they can play at different speeds.
 
 ## File import
 
-Choose File → Import → Pepe-School-Land Video to Grease Pencil → Image, Video or Image Sequence. In Object Mode, select the source files and adjust the settings in the file browser sidebar. Click the gear icon if the options are hidden. Click Import Image, Import Video or Import Image Sequence to add the drawing to the current scene. For sequences, select multiple files or one numbered image. Preview One Frame creates a separate drawing. Progress and cancellation are available in the status bar.
+1. In Object Mode, choose File → Import → Pepe-School-Land Video to Grease Pencil → Image, Video or Image Sequence.
+2. Select the files. For a sequence, select several files or one numbered image.
+3. Adjust the settings in the sidebar. If you do not see them, click the gear icon.
+4. Click the import button. Progress and Cancel appear in the status bar.
 
-Use F3 → Show Drawing to frame the latest result. Unless it is fitted to the camera, the drawing lies on the XZ plane at the world origin. Repeated conversions can overlap. Use the Outliner to hide earlier versions.
+Use F3 → Show Drawing to frame the result. Unless it is fitted to the camera, the drawing is created at the world origin, so repeated conversions overlap. Hide the earlier ones in the Outliner.
 
-The add-on keeps the scene camera, world, render resolution and frame rate. File conversions can extend the playback end to fit the animation. Videos are sampled at the current scene rate. For image sequences, set Frames per Image. Direct file selection uses numeric order. A single numbered file detects the matching sequence.
+The add-on keeps your camera, world, resolution and frame rate. It can extend the playback end to fit the animation. Videos follow the scene frame rate. For image sequences, set Frames per Image.
 
-For a video file, Include Audio is optional and off by default. Enable it before converting to link the soundtrack, or choose Add Original Audio afterward. Keep the source file available. Variable frame rate videos may require manual sync.
+**Include Audio** is off by default. Turn it on before converting, or choose Add Original Audio afterward. Keep the source file. Videos with a variable frame rate may need manual sync.
 
 ## Tracing
 
@@ -299,42 +340,70 @@ Conversion runs locally. The included worker uses Blender in the background. Sav
 
 ## Conversion progress
 
-The status bar shows completed samples, percentage and estimated time remaining for video and sequence conversions. With Step above 1 only sampled frames count. Estimates start after two samples. The Video Editor header shows a compact indicator. Open N → PSL Grease Pencil to see elapsed time and the source name.
+The status bar shows the progress and the time left, once two frames are done. In the Video Editor, open N → PSL Grease Pencil to see the elapsed time and the source name.
 
-The final stage stays below 100% until the editable object is in the scene. Click Show Drawing in the completion notice within 20 seconds, or use F3 → Show Drawing later. Live Preview adds each completed video or sequence drawing to one object in the current scene. Follow Frame advances the playhead. Both default to on. The Video Editor shows a temporary stroke preview while processing. Disable Live Preview for a single import at completion. Wait until conversion ends before editing the drawing or changing modes.
-
-Cancel stops the conversion. With completed live frames, leave Keep converted frames checked for a partial drawing without audio, or uncheck it to discard. Before the first frame or with preview disabled, cancel discards the job. Retry uses the original settings and media range.
-
-High Detail uses luminance profiles to separate tightly packed parallel strokes before color fills are detected. Spacing is estimated when compression obscures the gaps.
+- **Live Preview** adds each drawing to the scene as it is finished. **Follow Frame** moves the playhead with it. Both are on by default.
+- Do not edit the drawing or change modes until the conversion ends.
+- **Show Drawing** appears for 20 seconds at the end. Later, use F3 → Show Drawing.
+- **Cancel** stops the conversion. Leave Keep converted frames checked to keep what is done, without audio. Before the first frame, or without Live Preview, nothing is kept.
+- **Retry** uses the same settings and range.
 
 ## Background Detection
-Under Advanced Settings > Detection, Auto neutralizes neutral gray or black margins around light paper without cropping. Clean Paper also removes pale neutral tones, which may include light pencil work. Original uses the previous background handling. Remove Frame Guides is independent and off by default. It targets long red and cyan rectangular guides and estimates crossing artwork from both sides. Check intersections and annotations. These options apply to opaque sources with dark or colored ink. The camera reference always uses the unmodified source.
 
-Video decoding matches both rounded output dimensions to prevent artificial dark borders at reduced resolutions.
+Open Advanced Settings > Detection. These options are for opaque files with dark or colored ink.
+
+- **Auto** cleans gray or black margins around light paper, without cropping.
+- **Clean Paper** also removes pale grays, which may include light pencil work.
+- **Original** uses the previous method.
+- **Remove Frame Guides** is off by default. It removes long red and cyan guides and rebuilds the drawing under them. Check crossings and notes afterward.
+
+The camera reference always shows the original video.
 
 ## Materials
-Advanced Settings > Materials applies to new drawings. Palette defaults to four ink and eight fill slots across the entire animation. It assigns new pigments in order of appearance and maps overflow to nearby existing colors. Solid paint is recolorable by material. Per-Point Color preserves ink variations and can override ink material color. Turn it off before conversion to recolor ink by material. Compact uses at most two materials with colors on points and fill curves. Individual retains the previous allocation. Material Prefix defaults to Ref_. Reuse Existing Materials is off by default. When enabled, matching tagged materials may be shared across drawings, so later edits affect all users. Existing drawings are not consolidated.
+
+Advanced Settings > Materials applies to new drawings.
+
+| Option | Result |
+|---|---|
+| **Palette** (default) | Up to four ink and eight fill materials for the whole animation. Extra colors use the nearest one |
+| **Compact** | Two materials at most. The colors are stored in the strokes and fills |
+| **Individual** | The previous method |
+
+- **Per-Point Color** keeps the variations of the ink and can hide the color of the material. Turn it off before converting if you want to recolor ink by material.
+- **Material Prefix** is Ref_ by default.
+- **Reuse Existing Materials** is off by default. If you turn it on, several drawings can share a material, and changing it affects all of them.
 
 ## Layer Mode
-Advanced Settings > Layer Mode is independent of material allocation. Simple puts open strokes and closed ink details in Lines above locked Fills. A fills-only drawing stays editable. Single Layer combines everything in Drawing. By Color uses ink palette groups plus separate detail and paint layers. Layers appear on first use and are kept throughout the animation. Blank frames end an exposure. Existing objects are unchanged.
+
+Advanced Settings > Layer Mode:
+
+- **Simple** puts the ink in Lines, above a locked Fills layer. A drawing with only fills stays unlocked.
+- **Single Layer** puts everything in Drawing.
+- **By Color** makes one layer per ink color, plus layers for details and paint.
 
 ## Flat Colors
 
-Choose Auto or Ink and select Flat Colors in Color Detection. Use High Detail and Palette materials. Max Flat Colors defaults to 40. Palette estimation runs locally on each frame and nearby colors reuse slots across frames. The first matching material controls all associated shapes. A shared color can affect several parts of a character. This mode targets dark outlines over solid colors, not gradients or photographs. Broad black shapes become fills. Small details, similar shades and translucent lines may merge. The Automatic setting keeps the previous line art workflow.
+For dark outlines over solid colors, not gradients or photographs. Choose Auto or Ink and select Flat Colors in Color Detection, with High Detail and Palette materials.
+
+- Max Flat Colors is 40 by default.
+- Parts that share a color also share the material.
+- Broad black shapes become fills.
+- Small details, similar shades and translucent lines may merge.
 
 ## Split Lines and Color
 
-This is the new separation algorithm, added in 0.5.20. It is much more robust than Flat Colors Plus, above all in drawings with dark areas, but it is not perfect.
+This separation algorithm is new in 0.5.20. It is much more robust than Flat Colors Plus, above all in drawings with dark areas, but it is not perfect.
 
-**Lines & Fills** uses it by default when you drop one video. It first separates the dark lines from the color of each frame, and then traces both like two separate passes. Outlines next to dark hair or clothes stay in Lines, and dark grays keep their own color. Line width, ink color and palette are measured once for the whole range, and repeated drawings are still found.
+**Lines & Fills** uses it by default when you drop one video. It separates the dark lines from the color of each frame and then traces each part on its own. Outlines next to dark hair or clothes stay in Lines, and dark grays keep their color.
 
 Known limits:
 
 - It only recognizes black or very dark lines. Gray pencil sketches do not separate well with either method.
 - Lines can come out slightly thinner than in the original.
 - Small marks of line can remain in the color, and the edge of a solid black shape is also drawn as a line.
+- The saved .blend file can be larger.
 
-If a clip does not convert well, try Color Detection > Flat Colors Plus. Clips without dark lines switch to Flat Colors Plus automatically. The saved .blend file can be larger than with Flat Colors Plus.
+If a clip does not convert well, try Color Detection > Flat Colors Plus. Clips without dark lines use it automatically.
 
 ## Flat Colors Plus
 
