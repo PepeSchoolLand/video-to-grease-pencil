@@ -46,3 +46,7 @@ La nueva limpieza de líneas finas (Clean White Edges) también puede cambiar la
 Lines & Fills pasa de Plus a Split. Los casos anteriores, incluido Plus, conservan su firma. `tests/baseline.json` añade los casos `split_*` y las ejecuciones en Blender 4.5.0 y 5.0.1.
 
 En seis clips de prueba, Split conservó los mismos dibujos distintos que Plus. La línea y el color salen más limpios cuando hay zonas oscuras y el resultado es parecido en dibujo limpio. En un boceto en grises ninguno de los dos separa bien. Un clip de 44 fotogramas a 2048 × 858 bajó de 73 a 47 segundos, pero los archivos .blend crecen entre un 30 y un 65 %, y en un caso se triplicaron.
+
+## Cambio en 0.5.21
+
+Las líneas abiertas llevan `fill_id` 0. Antes compartían la numeración de los rellenos y Blender las cerraba con un borde invisible del último punto al primero, que cortaba la herramienta Fill. Las firmas no cambian, porque no incluyen `fill_id`. `tests/check.py` comprueba ahora en todos los casos que solo las formas cerradas lo tengan mayor que 0.

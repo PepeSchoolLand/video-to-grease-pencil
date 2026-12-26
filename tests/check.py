@@ -30,6 +30,9 @@ def draw(tag,op,expected):
         for frame in layer.frames:
             h.update(str(frame.frame_number).encode())
             dr=frame.drawing
+            if 'fill_id' in dr.attributes:
+                # Only closed shapes belong to a fill. Open lines must not block the Fill tool.
+                assert all((i.value>0)==c.value for i,c in zip(dr.attributes['fill_id'].data,dr.attributes['cyclic'].data)),tag
             for key,field,n in [('position','vector',3),('radius','value',1),('opacity','value',1),('vertex_color','color',4)]:
                 if key not in dr.attributes:continue
                 data=dr.attributes[key].data
@@ -84,6 +87,12 @@ draw('split_ink',lambda:b.ops.psl.import_video(filepath=path('ink.mp4')),['Lines
 draw('split_paint',lambda:b.ops.psl.import_video(filepath=path('paint.mp4')),['Fills'])
 cfg.video_mode=mode
 cfg.processing='PARALLEL'
+# Similar solid colors keep their own material in a still image too.
+data=ad.gp_data().new('shades')
+shades=[dict(p=np.zeros((5,2)),color=np.array(c)/255,paint=True) for c in ((81,111,128),(88,113,103))]
+ad.limited_slots(data,[[],[],[]],shades,True,cfg)
+assert cfg.color_mode=='SPLIT' and shades[0]['slot']!=shades[1]['slot']
+ad.gp_data().remove(data)
 # A narrow colored gap between two lines is paint. The lines stay in the ink.
 from video_to_grease_pencil import separate as parts
 page=np.full((120,160,3),255,np.uint8)

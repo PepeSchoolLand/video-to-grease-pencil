@@ -1,4 +1,4 @@
-# Pepe-School-Land Video to Grease Pencil 0.5.20 beta
+# Pepe-School-Land Video to Grease Pencil 0.5.21 beta
 
 **[⬇ Download the latest version](https://github.com/PepeSchoolLand/video-to-grease-pencil/releases/latest)**
 
@@ -201,7 +201,7 @@ For videos and image sequences, open Advanced Settings > Performance.
 
 ## Install
 
-Open Edit → Preferences → Add-ons → Install from Disk, select Pepe-School-Land_Video_to_Grease_Pencil_0_5_20_beta.zip and allow Blender to replace the previous version. Keep the ZIP intact.
+Open Edit → Preferences → Add-ons → Install from Disk, select Pepe-School-Land_Video_to_Grease_Pencil_0_5_21_beta.zip and allow Blender to replace the previous version. Keep the ZIP intact.
 
 ## Draw Mode and crossings
 

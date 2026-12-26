@@ -136,7 +136,7 @@ def limited_slots(data, banks, items, fill, cfg):
         kinds = {t[2] for t in bank}
         paired = kind in {'mark', 'detail'} and kind not in kinds and bool(kinds & {'mark', 'detail'})
         used = len(bank) - ({'mark', 'detail'} <= kinds)
-        if (used < cap or paired) and min(distances, default=10.) > ((.065 if cfg.color_mode in {'FLAT', 'PLUS'} else .12) if fill else .18):
+        if (used < cap or paired) and min(distances, default=10.) > ((.065 if cfg.color_mode in {'FLAT', 'PLUS', 'SPLIT'} else .12) if fill else .18):
             tag = None if compact else ('Details' if exact else pigment_name(c))
             if tag:
                 ordinal = 1 + sum(x[3] == tag for x in bank)
@@ -267,7 +267,9 @@ def put_frame_mixed(d, strokes):
         for name in ('cyclic', 'hide_stroke'):
             d.attributes.new(name, 'BOOLEAN', 'CURVE').data.foreach_set('value', closed)
         d.attributes.new('fill_opacity', 'FLOAT', 'CURVE').data.foreach_set('value', closed.astype(np.float32))
+        # A fill ID on an open stroke makes Blender close it with an invisible edge, which stops the Fill tool.
         ids = np.cumsum([not s.get('hole') for s in strokes], dtype=np.int32)
+        ids[~closed] = 0
         d.attributes.new('fill_id', 'INT', 'CURVE').data.foreach_set('value', ids)
         if any(s.get('exact') for s in strokes):
             rgba = np.zeros((len(strokes), 4), np.float32)
