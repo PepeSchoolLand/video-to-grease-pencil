@@ -1,4 +1,114 @@
 {
+  "4.5.0": {
+    "still": {
+      "layers": {
+        "Lines": 1
+      },
+      "materials": 4,
+      "signature": "2b4cb6a8d6db6f7b5d9f1a4dc6930a91de74792415b39fa2025f9f2f6cbaa8f2"
+    },
+    "pair_png": {
+      "layers": {
+        "Fills": 1,
+        "Lines": 1
+      },
+      "materials": 6,
+      "signature": "57caaa5b8c14470ea9bf8e5932a7a3bbd9500d46abfe47b5911156d3aa8ad024"
+    },
+    "pair_video": {
+      "layers": {
+        "Fills": 6,
+        "Lines": 6
+      },
+      "materials": 7,
+      "signature": "bd1f5531b5347315eaa2b5ed59d619dd2eae17bac287ce2abf3fbe76dd1be701"
+    },
+    "solo_ink": {
+      "layers": {
+        "Lines": 5
+      },
+      "materials": 3,
+      "signature": "57d861558a09b591f440d0c5fe90492928ad0300b9119ff69fbfa57e7ad47a3e"
+    },
+    "solo_paint": {
+      "layers": {
+        "Fills": 6
+      },
+      "materials": 4,
+      "signature": "f815e2ed3b54bdb7c2f4579359a254dce0b044eada767d2bb7a787784ecc1263"
+    },
+    "sequence": {
+      "layers": {
+        "Fills": 1,
+        "Lines": 2
+      },
+      "materials": 6,
+      "signature": "ba7528db83923774694cc7dfc1b52278d82b008380b98de5d3bd681008b5b179"
+    },
+    "mixed_serial": {
+      "layers": {
+        "Fills": 5,
+        "Lines": 5
+      },
+      "materials": 4,
+      "signature": "3ffedab5c81b8bb1fd700530a438e685c95a418a6b3e22f942dd0d220565021f"
+    },
+    "mixed_parallel": {
+      "layers": {
+        "Fills": 5,
+        "Lines": 5
+      },
+      "materials": 4,
+      "signature": "3ffedab5c81b8bb1fd700530a438e685c95a418a6b3e22f942dd0d220565021f"
+    },
+    "split_parallel": {
+      "layers": {
+        "Fills": 5,
+        "Lines": 5
+      },
+      "materials": 5,
+      "signature": "1f10da225f83c2b6569a8bc3f85fdd3eebf512de19e2d8ccc8c6003cefbbfdb3"
+    },
+    "split_live": {
+      "layers": {
+        "Fills": 5,
+        "Lines": 5
+      },
+      "materials": 5,
+      "signature": "1f10da225f83c2b6569a8bc3f85fdd3eebf512de19e2d8ccc8c6003cefbbfdb3"
+    },
+    "split_serial": {
+      "layers": {
+        "Fills": 5,
+        "Lines": 5
+      },
+      "materials": 5,
+      "signature": "1f10da225f83c2b6569a8bc3f85fdd3eebf512de19e2d8ccc8c6003cefbbfdb3"
+    },
+    "split_image": {
+      "layers": {
+        "Fills": 1,
+        "Lines": 1
+      },
+      "materials": 5,
+      "signature": "e1ea49c709af6fd87b4910c4bd0bf048e4881c3e469b8676035e6717926fe2d8"
+    },
+    "split_ink": {
+      "layers": {
+        "Lines": 5
+      },
+      "materials": 1,
+      "signature": "f8a6f090c6c3a033c100e8b6c1bc144ea8d5aff10a695e0be425ca1e1ad64f4e"
+    },
+    "split_paint": {
+      "layers": {
+        "Fills": 5,
+        "Lines": 5
+      },
+      "materials": 5,
+      "signature": "36753e315cf792c8aa008ed08f4b9dcf6da441da796ddd2f309511e81407dc81"
+    }
+  },
   "5.0.0": {
     "still": {
       "layers": {
@@ -62,6 +172,116 @@
       "signature": "3ffedab5c81b8bb1fd700530a438e685c95a418a6b3e22f942dd0d220565021f"
     }
   },
+  "5.0.1": {
+    "still": {
+      "layers": {
+        "Lines": 1
+      },
+      "materials": 4,
+      "signature": "2b4cb6a8d6db6f7b5d9f1a4dc6930a91de74792415b39fa2025f9f2f6cbaa8f2"
+    },
+    "pair_png": {
+      "layers": {
+        "Fills": 1,
+        "Lines": 1
+      },
+      "materials": 6,
+      "signature": "57caaa5b8c14470ea9bf8e5932a7a3bbd9500d46abfe47b5911156d3aa8ad024"
+    },
+    "pair_video": {
+      "layers": {
+        "Fills": 6,
+        "Lines": 6
+      },
+      "materials": 7,
+      "signature": "bd1f5531b5347315eaa2b5ed59d619dd2eae17bac287ce2abf3fbe76dd1be701"
+    },
+    "solo_ink": {
+      "layers": {
+        "Lines": 5
+      },
+      "materials": 3,
+      "signature": "57d861558a09b591f440d0c5fe90492928ad0300b9119ff69fbfa57e7ad47a3e"
+    },
+    "solo_paint": {
+      "layers": {
+        "Fills": 6
+      },
+      "materials": 4,
+      "signature": "f815e2ed3b54bdb7c2f4579359a254dce0b044eada767d2bb7a787784ecc1263"
+    },
+    "sequence": {
+      "layers": {
+        "Fills": 1,
+        "Lines": 2
+      },
+      "materials": 6,
+      "signature": "ba7528db83923774694cc7dfc1b52278d82b008380b98de5d3bd681008b5b179"
+    },
+    "mixed_serial": {
+      "layers": {
+        "Fills": 5,
+        "Lines": 5
+      },
+      "materials": 4,
+      "signature": "3ffedab5c81b8bb1fd700530a438e685c95a418a6b3e22f942dd0d220565021f"
+    },
+    "mixed_parallel": {
+      "layers": {
+        "Fills": 5,
+        "Lines": 5
+      },
+      "materials": 4,
+      "signature": "3ffedab5c81b8bb1fd700530a438e685c95a418a6b3e22f942dd0d220565021f"
+    },
+    "split_parallel": {
+      "layers": {
+        "Fills": 5,
+        "Lines": 5
+      },
+      "materials": 5,
+      "signature": "1f10da225f83c2b6569a8bc3f85fdd3eebf512de19e2d8ccc8c6003cefbbfdb3"
+    },
+    "split_live": {
+      "layers": {
+        "Fills": 5,
+        "Lines": 5
+      },
+      "materials": 5,
+      "signature": "1f10da225f83c2b6569a8bc3f85fdd3eebf512de19e2d8ccc8c6003cefbbfdb3"
+    },
+    "split_serial": {
+      "layers": {
+        "Fills": 5,
+        "Lines": 5
+      },
+      "materials": 5,
+      "signature": "1f10da225f83c2b6569a8bc3f85fdd3eebf512de19e2d8ccc8c6003cefbbfdb3"
+    },
+    "split_image": {
+      "layers": {
+        "Fills": 1,
+        "Lines": 1
+      },
+      "materials": 5,
+      "signature": "e1ea49c709af6fd87b4910c4bd0bf048e4881c3e469b8676035e6717926fe2d8"
+    },
+    "split_ink": {
+      "layers": {
+        "Lines": 5
+      },
+      "materials": 1,
+      "signature": "f8a6f090c6c3a033c100e8b6c1bc144ea8d5aff10a695e0be425ca1e1ad64f4e"
+    },
+    "split_paint": {
+      "layers": {
+        "Fills": 5,
+        "Lines": 5
+      },
+      "materials": 5,
+      "signature": "36753e315cf792c8aa008ed08f4b9dcf6da441da796ddd2f309511e81407dc81"
+    }
+  },
   "5.1.1": {
     "still": {
       "layers": {
@@ -123,6 +343,53 @@
       },
       "materials": 4,
       "signature": "3ffedab5c81b8bb1fd700530a438e685c95a418a6b3e22f942dd0d220565021f"
+    },
+    "split_parallel": {
+      "layers": {
+        "Fills": 5,
+        "Lines": 5
+      },
+      "materials": 5,
+      "signature": "1f10da225f83c2b6569a8bc3f85fdd3eebf512de19e2d8ccc8c6003cefbbfdb3"
+    },
+    "split_live": {
+      "layers": {
+        "Fills": 5,
+        "Lines": 5
+      },
+      "materials": 5,
+      "signature": "1f10da225f83c2b6569a8bc3f85fdd3eebf512de19e2d8ccc8c6003cefbbfdb3"
+    },
+    "split_serial": {
+      "layers": {
+        "Fills": 5,
+        "Lines": 5
+      },
+      "materials": 5,
+      "signature": "1f10da225f83c2b6569a8bc3f85fdd3eebf512de19e2d8ccc8c6003cefbbfdb3"
+    },
+    "split_image": {
+      "layers": {
+        "Fills": 1,
+        "Lines": 1
+      },
+      "materials": 5,
+      "signature": "e1ea49c709af6fd87b4910c4bd0bf048e4881c3e469b8676035e6717926fe2d8"
+    },
+    "split_ink": {
+      "layers": {
+        "Lines": 5
+      },
+      "materials": 1,
+      "signature": "f8a6f090c6c3a033c100e8b6c1bc144ea8d5aff10a695e0be425ca1e1ad64f4e"
+    },
+    "split_paint": {
+      "layers": {
+        "Fills": 5,
+        "Lines": 5
+      },
+      "materials": 5,
+      "signature": "36753e315cf792c8aa008ed08f4b9dcf6da441da796ddd2f309511e81407dc81"
     }
   },
   "5.2.2 LTS": {
@@ -186,6 +453,53 @@
       },
       "materials": 4,
       "signature": "3ffedab5c81b8bb1fd700530a438e685c95a418a6b3e22f942dd0d220565021f"
+    },
+    "split_parallel": {
+      "layers": {
+        "Fills": 5,
+        "Lines": 5
+      },
+      "materials": 5,
+      "signature": "1f10da225f83c2b6569a8bc3f85fdd3eebf512de19e2d8ccc8c6003cefbbfdb3"
+    },
+    "split_live": {
+      "layers": {
+        "Fills": 5,
+        "Lines": 5
+      },
+      "materials": 5,
+      "signature": "1f10da225f83c2b6569a8bc3f85fdd3eebf512de19e2d8ccc8c6003cefbbfdb3"
+    },
+    "split_serial": {
+      "layers": {
+        "Fills": 5,
+        "Lines": 5
+      },
+      "materials": 5,
+      "signature": "1f10da225f83c2b6569a8bc3f85fdd3eebf512de19e2d8ccc8c6003cefbbfdb3"
+    },
+    "split_image": {
+      "layers": {
+        "Fills": 1,
+        "Lines": 1
+      },
+      "materials": 5,
+      "signature": "e1ea49c709af6fd87b4910c4bd0bf048e4881c3e469b8676035e6717926fe2d8"
+    },
+    "split_ink": {
+      "layers": {
+        "Lines": 5
+      },
+      "materials": 1,
+      "signature": "f8a6f090c6c3a033c100e8b6c1bc144ea8d5aff10a695e0be425ca1e1ad64f4e"
+    },
+    "split_paint": {
+      "layers": {
+        "Fills": 5,
+        "Lines": 5
+      },
+      "materials": 5,
+      "signature": "36753e315cf792c8aa008ed08f4b9dcf6da441da796ddd2f309511e81407dc81"
     }
   },
   "5.3.0": {
@@ -249,6 +563,53 @@
       },
       "materials": 4,
       "signature": "3ffedab5c81b8bb1fd700530a438e685c95a418a6b3e22f942dd0d220565021f"
+    },
+    "split_parallel": {
+      "layers": {
+        "Fills": 5,
+        "Lines": 5
+      },
+      "materials": 5,
+      "signature": "1f10da225f83c2b6569a8bc3f85fdd3eebf512de19e2d8ccc8c6003cefbbfdb3"
+    },
+    "split_live": {
+      "layers": {
+        "Fills": 5,
+        "Lines": 5
+      },
+      "materials": 5,
+      "signature": "1f10da225f83c2b6569a8bc3f85fdd3eebf512de19e2d8ccc8c6003cefbbfdb3"
+    },
+    "split_serial": {
+      "layers": {
+        "Fills": 5,
+        "Lines": 5
+      },
+      "materials": 5,
+      "signature": "1f10da225f83c2b6569a8bc3f85fdd3eebf512de19e2d8ccc8c6003cefbbfdb3"
+    },
+    "split_image": {
+      "layers": {
+        "Fills": 1,
+        "Lines": 1
+      },
+      "materials": 5,
+      "signature": "e1ea49c709af6fd87b4910c4bd0bf048e4881c3e469b8676035e6717926fe2d8"
+    },
+    "split_ink": {
+      "layers": {
+        "Lines": 5
+      },
+      "materials": 1,
+      "signature": "f8a6f090c6c3a033c100e8b6c1bc144ea8d5aff10a695e0be425ca1e1ad64f4e"
+    },
+    "split_paint": {
+      "layers": {
+        "Fills": 5,
+        "Lines": 5
+      },
+      "materials": 5,
+      "signature": "36753e315cf792c8aa008ed08f4b9dcf6da441da796ddd2f309511e81407dc81"
     }
   }
 }

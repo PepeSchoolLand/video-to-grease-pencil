@@ -21,7 +21,7 @@ No hay un panel de importación permanente en la N del visor 3D. Si un GP activo
 | Contexto | Ajuste real y razón |
 |---|---|
 | Escena nueva o restablecida | Auto y High Detail. Fine Line activado. Auto puede modificar la estrategia en fotogramas densos. |
-| Vídeo arrastrado, Lines & Fills | `PSL_OT_drop_media.invoke` aplica High Detail, INK, PLUS, peso 1,00 y límite 40. Probar exactamente esta combinación para reproducir el gesto. |
+| Vídeo arrastrado, Lines & Fills | `PSL_OT_drop_media.invoke` aplica High Detail, INK, SPLIT, peso 1,00 y límite 40. Probar exactamente esta combinación para reproducir el gesto. |
 | Diálogo de pases | `PSL_OT_pass_settings.execute` usa grosor 1,02 y Clean White Edges activo por defecto. El 2 % sustituye al aumento anterior del 10 %. Evitar multiplicarlo de nuevo en el escritor. |
 | Pases separados | En el diálogo, por defecto Simple y Palette, hasta 40 colores planos. El operador puede procesar solo un pase. |
 | Video Editor | Conversión del original recortado al rango. La previsualización del VSE sigue mostrando la edición original. Mirar el resultado en el visor 3D. |

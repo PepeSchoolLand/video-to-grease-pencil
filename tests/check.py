@@ -67,6 +67,31 @@ cfg.processing='PARALLEL'
 cfg.parallel_workers=2
 z=draw('mixed_parallel',combined,['Lines','Fills'])
 assert a==z,'Selected GP attributes differ between serial and parallel paths'
+# Lines & Fills: split ink and paint, then trace both. Every route gives the same drawing.
+mode=cfg.video_mode
+cfg.video_mode='INK'
+cfg.color_mode='SPLIT'
+split=[draw('split_parallel',combined,['Lines','Fills'])]
+assert b.context.view_layer.objects.active['Exact Repeats']==1
+cfg.live_preview=True
+split.append(draw('split_live',combined,['Lines','Fills']))
+cfg.live_preview=False
+cfg.processing='SERIAL'
+split.append(draw('split_serial',combined,['Lines','Fills']))
+assert len(set(split))==1,'Split differs between serial, parallel and live paths'
+draw('split_image',lambda:b.ops.psl.import_image(filepath=path('mixed.png')),['Lines','Fills'])
+draw('split_ink',lambda:b.ops.psl.import_video(filepath=path('ink.mp4')),['Lines'])
+draw('split_paint',lambda:b.ops.psl.import_video(filepath=path('paint.mp4')),['Fills'])
+cfg.video_mode=mode
+cfg.processing='PARALLEL'
+# A narrow colored gap between two lines is paint. The lines stay in the ink.
+from video_to_grease_pencil import separate as parts
+page=np.full((120,160,3),255,np.uint8)
+page[56:59,20:140]=page[63:66,20:140]=0
+page[59:63,20:140]=(150,170,40)
+ink,paint=parts.split(page,1.5,[0,0,0])
+assert ink[59:63,30:130].max()<.1 and ink[57,30:130].min()>.9 and ink[64,30:130].min()>.9
+assert abs(paint[59:63,30:130].astype(int)-(150,170,40)).max()<=2 and ink[:40].max()==0
 # Small ink marks need a dark material, because Solid view ignores per-curve colors.
 for cap in (1,8):
     cfg.max_fill_materials=cap

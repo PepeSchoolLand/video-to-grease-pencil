@@ -21,7 +21,7 @@ It also works with color animation:
 
 ## Download and install
 
-1. Open [**Releases**](https://github.com/PepeSchoolLand/video-to-grease-pencil/releases/latest) and download `Pepe-School-Land_Video_to_Grease_Pencil_0_5_19_beta.zip`. Do not unzip it.
+1. Open [**Releases**](https://github.com/PepeSchoolLand/video-to-grease-pencil/releases/latest) and download `Pepe-School-Land_Video_to_Grease_Pencil_0_5_20_beta.zip`. Do not unzip it.
 2. In Blender, open **Edit > Preferences > Add-ons > Install from Disk** and select the ZIP.
 
 Do not use the green **Code > Download ZIP** button to install. That is the source code, not the add-on.
@@ -43,6 +43,12 @@ In Object Mode, drag a video into the 3D Viewport and choose what it contains:
 | **Lines Only** | Pencil tests and line art on white. It can also give [each line color its own layer or object](docs/manual.md#grease-pencil-layers-or-objects-by-color) |
 | **Fills Only** | A flat color pass without outlines |
 | **Lines & Fills** | Finished flat-color animation with dark outlines |
+
+### New line and color separation
+
+Since 0.5.20, **Lines & Fills** uses a new algorithm to separate the lines from the color of a single video. It is much more robust than the previous one, above all in drawings with dark hair or clothes: outlines stay complete, dark shades keep their own color and fewer bits of line end up in the color.
+
+It is not perfect. It needs black or very dark lines, and gray pencil sketches still do not separate well. The previous method is still available. See [the manual](docs/manual.md#split-lines-and-color).
 
 ### Best way to bring in lines and color
 

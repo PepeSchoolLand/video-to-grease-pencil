@@ -3,7 +3,7 @@ from pathlib import Path
 import ast, re, tomllib, zipfile
 base=Path(__file__).resolve().parents[1]
 src=base/'src'/'video_to_grease_pencil'
-files='__init__.py drawing.py media.py precision.py probe.py stream.py tracing.py worker.py README.md blender_manifest.toml icons/logo.png'.split()
+files='__init__.py drawing.py media.py precision.py probe.py separate.py stream.py tracing.py worker.py README.md blender_manifest.toml icons/logo.png'.split()
 meta=tomllib.loads((src/'blender_manifest.toml').read_text('utf8'))
 v=meta['version']
 assert meta['id']=='psl_autodraw' and meta['name']=='Pepe-School-Land Video to Grease Pencil'

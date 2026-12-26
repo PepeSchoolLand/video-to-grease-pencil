@@ -1984,7 +1984,35 @@ class Options:
         return getattr(self.source_cfg, key)
 
 
+def split_frame(rgb, alpha, cfg):
+    """Separate ink from paint first, then trace each one as an isolated pass."""
+    from . import precision, separate
+    if alpha.min() < 1:
+        rgb = rgb * alpha[..., None] + (1 - alpha[..., None])
+    u = np.rint(rgb * 255).clip(0, 255).astype(np.uint8)
+    # A clip is measured once. A single image measures itself.
+    plan = getattr(cfg, 'split', None) or separate.learn([u], 1, cfg.flat_limit)
+    if not plan:
+        return painted_frame(rgb, np.ones_like(alpha), cfg)
+    ink, paint = separate.split(u, plan['half'], plan['ink'])
+    lines, solids = [], []
+    if ink.any():
+        page = separate.ink_on_paper(ink, plan['ink'])
+        try:
+            (paper, lines, _, solids, _), _ = trace_frame(page, np.ones_like(ink), Options(
+                cfg, color_mode='LINES', video_mode='INK', weight=cfg.weight * 1.02))
+            clean_ink_edges(lines, paper)
+        except ValueError as exc:
+            if not str(exc).startswith(_EMPTY):
+                raise
+    table = separate.paint_table(tuple(map(tuple, plan['colors'])))
+    fills = solids + precision.marks(paint, table)
+    return None, lines, palette(lines, cfg.colors) if lines else [], fills, palette(fills, max(1, len(fills))) if fills else []
+
+
 def trace_frame(rgb, alpha, cfg):
+    if cfg.color_mode == 'SPLIT' and cfg.video_mode != 'EDGE':
+        return split_frame(rgb, alpha, cfg), 'Split Lines and Color'
     if cfg.color_mode == 'PLUS' and cfg.video_mode != 'EDGE':
         return painted_frame(rgb, alpha, cfg), 'Flat Colors Plus'
     if cfg.color_mode == 'FLAT' and cfg.video_mode != 'EDGE':

@@ -97,7 +97,7 @@ def limited_slots(data, banks, items, fill, cfg):
     bank = banks[int(fill)]
     compact = cfg.material_mode == 'COMPACT'
     cap = 1 if compact else (cfg.max_fill_materials if fill else cfg.max_ink_materials)
-    if fill and not compact and cfg.color_mode in {'FLAT', 'PLUS'}:
+    if fill and not compact and cfg.color_mode in {'FLAT', 'PLUS', 'SPLIT'}:
         cap = cfg.flat_limit
     ordered = sorted(items, key=lambda m: (not m.get('paint'), -len(m['p'])))
     if not compact and not fill and not bank and len(ordered) > cap:
@@ -355,7 +355,7 @@ class Book:
         self.layers[key] = layer
 
     def assign(self, items, fill, paint=False):
-        if paint and getattr(self.cfg, 'pass_file', ''):
+        if paint and (getattr(self.cfg, 'pass_file', '') or self.cfg.color_mode == 'SPLIT'):
             for mark in items:
                 color = mark['color']
                 key = tuple(np.rint(color * 255).astype(int))

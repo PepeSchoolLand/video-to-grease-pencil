@@ -10,11 +10,12 @@ python tests/run.py "C:\Blender\4.5\blender.exe" "C:\Blender\5.3\blender.exe"
 
 El lanzador acepta uno o varios ejecutables. Genera un perfil temporal por proceso y usa inicio de fábrica, sin interfaz y sin instalación persistente. El script interior importa `src/video_to_grease_pencil`, registra la extensión y llama a operadores Blender. Ejecutar mediante run.py. No cargar check.py sobre una escena de trabajo. La extensión requiere poder iniciar procesos y escribir en temporales. Las pruebas no necesitan descargar nada.
 
-El lanzador devuelve un error si falla alguna ejecución. Las líneas CHECK, CASE y PASS permiten comparar con docs/es/08 y tests/baseline.json. Cada CASE incluye capas y número de claves, cantidad de materiales y una firma de atributos concretos en el orden obtenido. La comparación automática interna exige igualdad entre serie y paralelo en el clip combinado. Comparar además las salidas con la base al modificar código. Las firmas pueden variar con el decodificador y el sistema. Investigar antes de aceptar una nueva base.
+El lanzador devuelve un error si falla alguna ejecución. Las líneas CHECK, CASE y PASS permiten comparar con docs/es/08 y tests/baseline.json. Cada CASE incluye capas y número de claves, cantidad de materiales y una firma de atributos concretos en el orden obtenido. La comparación automática interna exige igualdad entre serie y paralelo en el clip combinado, en Plus y en Split. Comparar además las salidas con la base al modificar código. Las firmas pueden variar con el decodificador y el sistema. Investigar antes de aceptar una nueva base.
 
 ## Qué se ha automatizado
 
 - Imagen normal, dos PNG separados, dos vídeos separados, vídeo de tinta, vídeo de pintura, secuencia de dos imágenes y vídeo conjunto Plus en serie y con dos procesos solicitados.
+- Split en serie, con dos procesos y con Live Preview, con la misma firma en los tres. También en una imagen, en un vídeo de solo tinta y en uno sin líneas. Un caso numérico comprueba que un hueco de color entre dos líneas queda en la pintura.
 - Comprobación de objeto GP nuevo en la escena existente, capas esperadas con claves, atributos finitos y parámetros del diálogo. Dos casos numéricos de limpieza de bordes.
 - Cada clip sintético dura seis muestras a 24 fps y mide 384 × 216. Las dos primeras poses se repiten. El círculo avanza y el rectángulo azul permanece fijo. Hay un detalle pequeño, un interior blanco, líneas finas paralelas y un cruce.
 

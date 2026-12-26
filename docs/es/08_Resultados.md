@@ -40,3 +40,9 @@ Las firmas completas se encuentran en tests/baseline.json.
 Las tablas anteriores son de la 0.5.12. En la 0.5.15 cambian las firmas de los casos de relleno (`pair_video`, `solo_paint`) porque los colores contiguos se solapan. El resto es idéntico, también el número de materiales y claves. `tests/baseline.json` recoge las ejecuciones en Blender 5.0.0, 5.1.1, 5.2.2 LTS y 5.3.0. La 4.5 no se ha ejecutado con esta versión y por eso no figura.
 
 La nueva limpieza de líneas finas (Clean White Edges) también puede cambiar las firmas de los casos con pase de línea separado (`pair_png`, `pair_video` y `solo_ink`).
+
+## Cambio en 0.5.20
+
+Lines & Fills pasa de Plus a Split. Los casos anteriores, incluido Plus, conservan su firma. `tests/baseline.json` añade los casos `split_*` y las ejecuciones en Blender 4.5.0 y 5.0.1.
+
+En seis clips de prueba, Split conservó los mismos dibujos distintos que Plus. La línea y el color salen más limpios cuando hay zonas oscuras y el resultado es parecido en dibujo limpio. En un boceto en grises ninguno de los dos separa bien. Un clip de 44 fotogramas a 2048 × 858 bajó de 73 a 47 segundos, pero los archivos .blend crecen entre un 30 y un 65 %, y en un caso se triplicaron.

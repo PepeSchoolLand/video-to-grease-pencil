@@ -373,6 +373,35 @@ def convert(folder, settings):
         table = precision.prepare(precision.palette(hist, cfg.flat_limit))
         del hist
         label = ('PSL Fills · ' if fill_only else 'PSL Passes · ') + video.stem[:36]
+    if not sequence:
+        def read_movie(frame):
+            source.frame_set(frame)
+            image.unlink(missing_ok=True)
+            ok = bpy.ops.render.render(write_still=True, scene=source.name)
+            if 'FINISHED' not in ok or not image.exists():
+                raise ValueError("Blender could not decode frame %d" % frame)
+            return ad.read_pixels(str(image), max(w, h))
+
+    if cfg.color_mode == 'SPLIT' and cfg.video_mode != 'EDGE':
+        # Learn one stroke width, one ink and one palette for the whole range.
+        separate = importlib.import_module(ad.__package__ + '.separate')
+        spread = [indexes[k] for k in np.unique(np.linspace(0, len(indexes) - 1, min(7, len(indexes))).round().astype(int))]
+        others = [indexes[k] for k in np.unique(np.linspace(0, len(indexes) - 1, min(40, len(indexes))).round().astype(int))]
+        samples = spread + [f for f in others if f not in spread]
+
+        def pages():
+            for j, frame in enumerate(samples):
+                if (folder / 'stop').exists():
+                    return
+                write_json(folder, 'state.json', dict(index=j, count=len(samples), frame=frame, seconds=0, palette=True))
+                rgb, alpha = read_image(frame) if sequence else read_movie(frame)
+                yield np.rint(255 * (1 - (1 - rgb) * alpha[:, :, None])).clip(0, 255).astype('u1')
+        cfg.split = separate.learn(pages(), len(spread), cfg.flat_limit)
+        if (folder / 'stop').exists():
+            return
+        if cfg.split is None:
+            # No dark outlines in this clip.
+            cfg.color_mode = 'PLUS'
     live = settings.get('stream_frames')
     stream = wire() if live else None
     book = Book(label, cfg, w, h)
@@ -411,13 +440,7 @@ def convert(folder, settings):
                 else:
                     rgb, alpha = read_image(f)
             else:
-                source.frame_set(f)
-                if image.exists():
-                    image.unlink()
-                ok = bpy.ops.render.render(write_still=True, scene=source.name)
-                if 'FINISHED' not in ok or not image.exists():
-                    raise ValueError("Blender could not decode frame %d" % f)
-                rgb, alpha = ad.read_pixels(str(image), max(w, h))
+                rgb, alpha = read_movie(f)
             repeat, near_hold = classify_hold(previous, rgb, previous_alpha, alpha, cfg.hold_mode, sequence)
             row = (i, f, number, alpha.shape, near_hold)
             if repeat and not pass_file:
@@ -565,19 +588,20 @@ def convert(folder, settings):
 if __name__ == "__main__":
     folder = Path(sys.argv[sys.argv.index('--') + 1])
     try:
-        # An isolated Python worker needs only tracing.py. The coordinator
+        # An isolated Python worker needs only the tracing modules. The coordinator
         # loads the package without registering UI classes in background Blender.
         trace_only = sys.argv[-1] == 'trace'
         name = 'psl_trace_only' if trace_only else 'psl_engine'
-        path = Path(__file__).with_name('tracing.py' if trace_only else '__init__.py')
+        path = Path(__file__).with_name('__init__.py')
         spec = importlib.util.spec_from_file_location(name, path)
         module = importlib.util.module_from_spec(spec)
         sys.modules[name] = module
-        spec.loader.exec_module(module)
         if trace_only:
-            tracing = module
+            # An empty package, so the tracing modules can import each other.
+            tracing = importlib.import_module(name + '.tracing')
             serve(folder)
         else:
+            spec.loader.exec_module(module)
             ad = module
             tracing = ad.tracing
             Book = ad.Book

@@ -5,6 +5,7 @@
 | Síntoma | Ruta que comprobar primero |
 |---|---|
 | Cuerdas de violín pegadas en línea sobre blanco | trace, fine_mask, precision_ink, split_ridges, resolve_crossings |
+| Un contorno se pierde junto a una zona oscura, o el color se mete en la línea | split_frame, separate.split |
 | Extremos pálidos sobre color | sample_frame, clean_ink_edges, stream y atributos de opacidad |
 | Color que invade rayado o huecos blancos en una película conjunta | painted_frame, split_flat_ink, sealed_paint, measured_ink |
 | Un pendiente desaparece en el pase de color | precision.accumulate, palette, classify, trace y fit |
@@ -23,7 +24,7 @@ Una marca contiene `p` con coordenadas Nx2, `width` y `color`. Puede llevar tint
 
 La ruta convencional prepara papel, marco y bandas. `trace` intenta aislar haces, calcula señal, máscara y pintura. Con tinta fina y separación habilitadas sobre papel suficientemente claro, intenta `precision_ink`. Si no procede, se apoya en `thin`, `chains`, `split_color`, estimación de grosor y refinamiento. La dirección, color, anchura y continuidad local ayudan en los cruces. Una intersección negra no prueba por sí sola que exista una mancha de pintura.
 
-Auto empieza con el umbral configurado y puede reintentar con 0,30, 0,40, 0,52, 0,65, 0,78 y 0,90 cuando corresponde por densidad. Puede terminar en Outlines. Ink explícito no comparte todos esos reintentos. EDGE fuerza contornos. PLUS y FLAT tienen despachos previos cuando no se pide EDGE. Conservar los prefijos de errores que identifican _EMPTY y _DENSE o cambiar sus consumidores al mismo tiempo.
+Auto empieza con el umbral configurado y puede reintentar con 0,30, 0,40, 0,52, 0,65, 0,78 y 0,90 cuando corresponde por densidad. Puede terminar en Outlines. Ink explícito no comparte todos esos reintentos. EDGE fuerza contornos. SPLIT, PLUS y FLAT tienen despachos previos cuando no se pide EDGE. Conservar los prefijos de errores que identifican _EMPTY y _DENSE o cambiar sus consumidores al mismo tiempo.
 
 **Clean White Edges** actúa en la ruta de líneas de sample_frame si se solicita. Necesita papel claro y color por punto. Desde 0.5.15 separa la tinta del papel: en puntos de menos de 2,4 píxeles de grosor calcula cuánto papel hay mezclado, asigna el color de la tinta y convierte esa parte en transparencia, así que sobre blanco se ve igual. La referencia es el cuarto más intenso del propio trazo, o la tinta más fuerte de la página con el mismo tono si el trazo es fino y pálido. No toca otros tonos, trazos anchos ni trazos con alfa ya asignado. El control de regresión incluye una punta neutra, otra de color, un pelo pálido completo y una línea ancha gris.
 
@@ -39,6 +40,15 @@ Solo para dibujos de línea sobre papel claro. Una línea suave es tinta mezclad
 En los cruces solo se ve la tinta de encima, por lo que la de debajo puede quedar cortada. No distingue personajes dibujados con el mismo color.
 
 ## Vídeo conjunto
+
+Desde 0.5.20, Lines & Fills usa `SPLIT` (Split Lines and Color), un algoritmo nuevo de separación de línea y color. Es mucho más robusto que Plus, sobre todo con zonas oscuras, aunque no es perfecto. `split_frame` separa primero cada fotograma con `separate.split` y luego trata las dos partes como pases aislados: la tinta sobre blanco vuelve a `trace_frame` en modo LINES con `clean_ink_edges`, y la pintura pasa por `precision.marks` con la paleta común.
+
+1. `measure` calcula el medio grosor habitual y el color de la tinta. `settle` toma la mediana de hasta siete fotogramas para que la línea no parpadee. Si no hay líneas oscuras, `learn` devuelve None y el trabajo sigue en PLUS.
+2. Es tinta lo oscuro y fino: desaparece al cerrar la imagen con un disco algo mayor que el trazo. Las zonas negras anchas quedan en la pintura y también dan su contorno a la tinta. Las bandas negras de un formato panorámico se excluyen.
+3. El hueco de la tinta se rellena con el color libre más cercano. La opacidad de la tinta es lo que falta para volver al píxel original.
+4. Un hueco de color estrecho entre dos líneas también parece fino y oscuro. Si ninguna cantidad de tinta sobre el color vecino explica su tono, se devuelve a la pintura.
+
+Reconoce tinta negra o muy oscura. Un boceto en grises no se separa bien.
 
 `FLAT` llama a `flat_frame`. `PLUS` llama a `painted_frame`. En Plus se compone la transparencia sobre blanco, se estiman etiquetas y color con `split_flat_ink`, y `sealed_paint` reconstruye pintura en torno a las marcas oscuras. El borde dominante puede aportar una base de color para evitar costuras. Se genera una señal monocroma de tinta que vuelve a trace con ajustes específicos. Los rayados densos tienen tratamiento alternativo. Comprobar la reconstrucción bajo el rayado y la anchura de las líneas por separado.
 

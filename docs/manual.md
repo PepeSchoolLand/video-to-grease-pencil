@@ -1,4 +1,4 @@
-# Pepe-School-Land Video to Grease Pencil 0.5.19 beta
+# Pepe-School-Land Video to Grease Pencil 0.5.20 beta
 
 **[⬇ Download the latest version](https://github.com/PepeSchoolLand/video-to-grease-pencil/releases/latest)**
 
@@ -29,9 +29,11 @@ The same steps with a color animation:
 
 #### Color artifacts
 
-Converting a color video is not perfect. The add-on has to guess which pixels are ink and which are paint, so you may see artifacts:
+Since 0.5.20, Lines & Fills uses a new and much more robust algorithm to separate lines and color. See [Split Lines and Color](#split-lines-and-color).
 
-- Very dark colors can merge into black. In the example above, part of the dark hair loses its shading.
+Converting a color video is still not perfect. The add-on has to guess which pixels are ink and which are paint, so you may see artifacts:
+
+- Very dark colors can merge into black. This happens much less since 0.5.20. The example above was recorded with the previous method, and part of the dark hair loses its shading.
 - Edges around dark areas can look rough, and small color patches or gaps can appear.
 - Similar shades can become one color, and the result can vary slightly from frame to frame.
 
@@ -172,7 +174,7 @@ If the camera is animated, the drawing is fitted at its start frame and does not
 
 Convert images, image sequences and videos into editable Grease Pencil strokes and fills in the current scene. Videos and sequences create animated drawings.
 
-- **3D Viewport** - Choose Pepe-School-Land Convert to Grease Pencil. For one video, choose Lines Only (ink), Fills Only (Precision Fills), or Lines & Fills (Flat Colors Plus). Two videos open Separate Passes directly.
+- **3D Viewport** - Choose Pepe-School-Land Convert to Grease Pencil. For one video, choose Lines Only (ink), Fills Only (Precision Fills), or Lines & Fills (Split Lines and Color). Two videos open Separate Passes directly.
 - **File > Import** — Choose Pepe-School-Land Video to Grease Pencil, then Image, Video, Image Sequence or Lines Only.
 - **Video Editor** — Right-click a strip to convert it, or press N and open PSL Grease Pencil for settings.
 
@@ -196,7 +198,7 @@ For videos and image sequences, open Advanced Settings > Performance. Automatic 
 
 ## Install
 
-Open Edit → Preferences → Add-ons → Install from Disk, select Pepe-School-Land_Video_to_Grease_Pencil_0_5_19_beta.zip and allow Blender to replace the previous version. Keep the ZIP intact.
+Open Edit → Preferences → Add-ons → Install from Disk, select Pepe-School-Land_Video_to_Grease_Pencil_0_5_20_beta.zip and allow Blender to replace the previous version. Keep the ZIP intact.
 
 ## Draw Mode and crossings
 
@@ -319,6 +321,20 @@ Advanced Settings > Layer Mode is independent of material allocation. Simple put
 ## Flat Colors
 
 Choose Auto or Ink and select Flat Colors in Color Detection. Use High Detail and Palette materials. Max Flat Colors defaults to 40. Palette estimation runs locally on each frame and nearby colors reuse slots across frames. The first matching material controls all associated shapes. A shared color can affect several parts of a character. This mode targets dark outlines over solid colors, not gradients or photographs. Broad black shapes become fills. Small details, similar shades and translucent lines may merge. The Automatic setting keeps the previous line art workflow.
+
+## Split Lines and Color
+
+This is the new separation algorithm, added in 0.5.20. It is much more robust than Flat Colors Plus, above all in drawings with dark areas, but it is not perfect.
+
+**Lines & Fills** uses it by default when you drop one video. It first separates the dark lines from the color of each frame, and then traces both like two separate passes. Outlines next to dark hair or clothes stay in Lines, and dark grays keep their own color. Line width, ink color and palette are measured once for the whole range, and repeated drawings are still found.
+
+Known limits:
+
+- It only recognizes black or very dark lines. Gray pencil sketches do not separate well with either method.
+- Lines can come out slightly thinner than in the original.
+- Small marks of line can remain in the color, and the edge of a solid black shape is also drawn as a line.
+
+If a clip does not convert well, try Color Detection > Flat Colors Plus. Clips without dark lines switch to Flat Colors Plus automatically. The saved .blend file can be larger than with Flat Colors Plus.
 
 ## Flat Colors Plus
 

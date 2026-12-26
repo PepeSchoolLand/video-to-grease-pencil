@@ -21,7 +21,7 @@ from .tracing import trace_frame
 
 SCHOOL_NAME = "Pepe-School-Land"
 ADDON_NAME = SCHOOL_NAME + " Video to Grease Pencil"
-VERSION = "0.5.19-beta"
+VERSION = "0.5.20-beta"
 VERSION_LABEL = VERSION.replace("-", " ")
 SIDEBAR = "PSL Grease Pencil"
 CONVERT_LABEL = SCHOOL_NAME + " · Convert to Grease Pencil"
@@ -298,6 +298,8 @@ def draw_basic(layout, cfg, image=False):
         box.prop(cfg, 'color_mode')
         if cfg.color_mode in {'FLAT', 'PLUS'}:
             box.label(text="Automatic palette for dark ink and solid colors")
+        elif cfg.color_mode == 'SPLIT':
+            box.label(text="Separates dark lines from color, then traces both")
     level = current_level(cfg)
     box.label(text='Detail' if level != 'Custom' else 'Detail · Custom')
     row = box.row(align=True)
@@ -364,7 +366,7 @@ def draw_advanced(layout, cfg, image=False, live=False, reset='psl.autodraw_rese
         group.prop(cfg, 'material_mode')
         if cfg.material_mode == 'PALETTE':
             group.prop(cfg, 'max_ink_materials')
-            group.prop(cfg, 'flat_limit' if cfg.color_mode in {'FLAT', 'PLUS'} else 'max_fill_materials')
+            group.prop(cfg, 'flat_limit' if cfg.color_mode in {'FLAT', 'PLUS', 'SPLIT'} else 'max_fill_materials')
             if cfg.point_ink:
                 group.label(text='Disable Per-Point Color for editable ink.')
         group.prop(cfg, 'material_prefix')
@@ -481,7 +483,8 @@ class PSL_Settings(bpy.types.PropertyGroup):
         ('LINES', "Lines Only", "Keep ink and ink details without flat paint"),
         ('FILLS', "Fills Only", "Only extract flat color shapes on light paper"),
         ('FLAT', "Flat Colors", "Separate flat artwork and dark ink using an automatic palette"),
-        ('PLUS', "Flat Colors Plus", "Reconstruct paint under ink and measure stroke edges at subpixel precision")])
+        ('PLUS', "Flat Colors Plus", "Reconstruct paint under ink and measure stroke edges at subpixel precision"),
+        ('SPLIT', "Split Lines and Color", "Separate the ink from the paint before tracing them. Keeps outlines next to dark areas")])
     video_mode: EnumProperty(name="Method", default='AUTO', items=[
         ('AUTO', "Auto", "Try Ink, raise the threshold for dense frames, then try Outlines", 2),
         ('INK', "Ink", "Keep ink and fills on a uniform background", 0),
@@ -2178,7 +2181,7 @@ class PSL_OT_drop_media(MediaImport, bpy.types.Operator):
             for key, value in level_values(cfg, 'High Detail').items():
                 setattr(cfg, key, value)
             cfg.video_mode = 'INK'
-            cfg.color_mode = 'PLUS'
+            cfg.color_mode = 'SPLIT'
             cfg.weight = 1.0
             cfg.flat_limit = 40
         return context.window_manager.invoke_props_dialog(self, width=420,
@@ -2307,7 +2310,8 @@ def update_progress(job, state):
             job['phase'] = 'Batch processing'
         else:
             job['phase'] = 'Tracing frames'
-        if not state.get('palette') and job.get('values', {}).get('pass_file'):
+        values = job.get('values', {})
+        if not state.get('palette') and (values.get('pass_file') or values.get('color_mode') == 'SPLIT' and values.get('video_mode') != 'EDGE'):
             job['progress'] = min(.99, .25 + .75 * job['progress'])
         if 2 <= done < total and state['seconds'] > 0 and done != job.get('estimate_at'):
             job['estimate'] = now + state['seconds'] * (total - done) / done
